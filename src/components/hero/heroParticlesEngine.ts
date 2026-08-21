@@ -208,7 +208,7 @@ export function initHeroParticles(canvas: HTMLCanvasElement): HeroParticlesHandl
   // ── WebGL context ──────────────────────────────────────────────────────────
   const glOrNull = canvas.getContext('webgl', {
     antialias: false,
-    alpha: false,
+    alpha: true,
     premultipliedAlpha: false,
     powerPreference: 'default',
   });
@@ -269,7 +269,7 @@ export function initHeroParticles(canvas: HTMLCanvasElement): HeroParticlesHandl
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
   gl.disable(gl.DEPTH_TEST);
-  gl.clearColor(0.078, 0.063, 0.051, 1.0); // #14100D warm espresso
+  gl.clearColor(0.0, 0.0, 0.0, 0.0); // transparent canvas; base colour comes from the container/video layer
 
   // ── Runtime state ─────────────────────────────────────────────────────────
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };

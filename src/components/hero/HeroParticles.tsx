@@ -13,8 +13,8 @@ import { initHeroParticles, type HeroParticlesHandle } from './heroParticlesEngi
  * slider). Instead `active` pauses/resumes the render loop while the context
  * stays alive.
  *
- * Reduced-motion: skips init entirely — the canvas shows the espresso
- * #14100D background via its CSS background property.
+ * Reduced-motion: skips init entirely — the canvas stays transparent and the
+ * espresso #14100D background comes from the container behind it.
  */
 export function HeroParticles({ active = true }: { active?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -51,7 +51,6 @@ export function HeroParticles({ active = true }: { active?: boolean }) {
         width: '100%',
         height: '100%',
         display: 'block',
-        background: '#14100D',
       }}
     />
   );
