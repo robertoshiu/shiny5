@@ -20,7 +20,7 @@ function tStr(s: I18n, lang: "中" | "EN"): string {
 
 /* ── Shared sub-components ───────────────────────────────────────────────── */
 
-function TagPill({ label }: { label: string }) {
+function TagPill({ label, wrap }: { label: string; wrap?: boolean }) {
   return (
     <span
       style={{
@@ -34,7 +34,8 @@ function TagPill({ label }: { label: string }) {
         padding: "2px 7px",
         borderRadius: 2,
         textTransform: "uppercase" as const,
-        whiteSpace: "nowrap" as const,
+        whiteSpace: wrap ? ("normal" as const) : ("nowrap" as const),
+        ...(wrap ? { wordBreak: "break-word" as const } : {}),
         flexShrink: 0,
         lineHeight: 1.6,
       }}
@@ -208,7 +209,7 @@ function DefsBlock({
             </div>
             {item.tag && (
               <div style={{ marginTop: 5 }}>
-                <TagPill label={tStr(item.tag, lang)} />
+                <TagPill label={tStr(item.tag, lang)} wrap />
               </div>
             )}
           </div>

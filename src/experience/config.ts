@@ -226,9 +226,9 @@ export const SLIDES: SlideConfig[] = [
     title: "Join",
     kicker: "06 — CAREERS // JOIN THE BUILD",
     description:
-      "顯藝科技正以四階段節奏組建 IT 智能部，從建廠到量產，每一位工程師都在真實的前沿場景中擔任授權角色——不是執行清單，而是拿責任、驅動決策。",
+      "顯藝科技以四階段節奏組建團隊，從建廠到量產，在真實晶圓廠場景中培養數字孿生、物理仿真與世界模型三類前沿 AI 人才——不是執行清單，而是拿責任、驅動決策。",
     descriptionEn:
-      "ShinyLogic is assembling the IT Intelligence Dept across four build phases — from site construction to high-volume manufacturing. Every engineer holds an authorized role in a real frontier environment: not a task list, but ownership and decisions that matter.",
+      "ShinyLogic builds its team across four phases — from site construction to high-volume manufacturing — training frontier AI engineers in digital twins, physics simulation, and world models inside a live wafer fab: not a task list, but ownership and decisions that matter.",
     soundAmbient: "under",
     container: CONTAINER,
     equipment: { file: "robot_arm", thresholdAngle: 40 },

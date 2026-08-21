@@ -3,12 +3,12 @@ import type { SlideDetail } from "../detailTypes";
 export const slideDetail: SlideDetail = {
   slug: "careers",
   lede: {
-    zh: "顯藝科技正以四階段節奏組建 IT 智能部，從建廠到量產，每一位工程師都在真實的前沿場景中擔任授權角色 — 不是執行清單，而是拿責任、驅動決策。",
-    en: "ShinyLogic is assembling the IT Intelligence Dept across four build phases — from site construction to high-volume manufacturing. Every engineer holds an authorized role in a real frontier environment, with ownership and decisions that matter.",
+    zh: "顯藝科技正以四階段節奏組建團隊，從建廠到量產，每一位工程師都在真實晶圓廠場景中養成數字孿生、物理仿真與世界模型三類前沿 AI 能力，並擔任授權角色 — 不是執行清單，而是拿責任、驅動決策。",
+    en: "ShinyLogic is assembling its team across four build phases — from site construction to high-volume manufacturing. Every engineer builds real capability in digital twins, physics simulation, and world models inside a live fab, holding an authorized role with ownership and decisions that matter.",
   },
   sections: [
     {
-      heading: { zh: "IT 智能部 八大職能", en: "IT Intelligence Dept — Eight Functions" },
+      heading: { zh: "八大職能", en: "Eight Functions" },
       kicker: "// 02 · TEAM FUNCTIONS",
       block: {
         kind: "cards",

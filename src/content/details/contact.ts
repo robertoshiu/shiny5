@@ -79,8 +79,8 @@ export const slideDetail: SlideDetail = {
               en: "Supplier and technology-selection coordination during your fab build — we integrate the hardware, software licenses, and technology stack for your fab directly and own delivery accountability.",
             },
             tag: {
-              zh: "適合：晶圓廠建置中的供應商與技術選型協調",
-              en: "Ideal for: supplier and technology-selection coordination during a fab build",
+              zh: "適合：供應商與技術選型協調",
+              en: "Ideal for: vendor and technology-selection coordination",
             },
           },
           {

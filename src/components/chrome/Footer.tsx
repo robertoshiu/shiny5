@@ -16,7 +16,8 @@ function OranoLogo({ onReturnHome }: OranoLogoProps) {
       onClick={onReturnHome}
       style={{
         display: "flex",
-        alignItems: "center",
+        flexDirection: "column",
+        alignItems: "flex-end",
         gap: 10,
         textDecoration: "none",
         pointerEvents: "auto",
@@ -27,14 +28,14 @@ function OranoLogo({ onReturnHome }: OranoLogoProps) {
       }}
       aria-label="Return to ShinyLogic"
     >
-      <Logo size={24} />
+      <Logo size={128} />
 
       {/* "顯藝科技 ShinyLogic" wordmark */}
       <span
         style={{
           fontFamily: "var(--font-nunito), system-ui, sans-serif",
           fontWeight: 300,
-          fontSize: 13,
+          fontSize: 18,
           letterSpacing: "0.06em",
           color: "#ffffff",
         }}
@@ -196,13 +197,14 @@ export function Footer({
 
   return (
     <>
-      {/* Bottom-left: Orano logo — desktop only (mobile shows logo in the header) */}
+      {/* Top-right, under the menu trigger: Orano logo — desktop only (mobile shows logo in the header) */}
       <div
         className="max-md:hidden"
         style={{
-          ...footerBase,
-          left: 50,
-          bottom: 62,
+          position: "fixed",
+          top: 86,
+          right: 45,
+          zIndex: 10,
           pointerEvents: "auto",
         }}
       >

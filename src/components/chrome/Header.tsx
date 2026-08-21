@@ -81,12 +81,12 @@ export function Header({ menuOpen, onOpenMenu, onCloseMenu, headerLabel, menuLab
             zIndex: 10,
           }}
         >
-          <Logo size={26} />
+          <Logo size={40} />
           <span
             style={{
               fontFamily: "var(--font-nunito), system-ui, sans-serif",
               fontWeight: 300,
-              fontSize: 13,
+              fontSize: 14,
               letterSpacing: "0.05em",
               color: "#ffffff",
             }}
