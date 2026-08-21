@@ -3,8 +3,8 @@ import type { SlideDetail } from "../detailTypes";
 export const slideDetail: SlideDetail = {
   slug: "home",
   lede: {
-    zh: "從 8 大工藝機台的訊號，到 AI 決策閉環，再到跨區域異地備援 — 完整六層技術堆疊 100% 歸檔回您。",
-    en: "From signals across 8 process tool types, to AI decision loops, to cross-region disaster recovery — complete six-layer stack, 100% archived back to you.",
+    zh: "8 大工藝機台逐台整合最前沿 AI — 數字孿生、物理仿真與生成式模型全數上線；從設備訊號、AI 決策閉環到跨區域異地備援，完整六層技術堆疊 100% 歸檔回您。",
+    en: "Eight process tool types, each integrating frontier AI — digital twins, physics simulation, generative models — from equipment signals to AI decision loops to cross-region disaster recovery. Complete six-layer stack, 100% archived back to you.",
   },
   sections: [
     {
@@ -52,14 +52,18 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "六層架構，一條決策閉環", en: "Six Layers, One Decision Loop" },
       kicker: "// FIG.03 · SYSTEM ARCHITECTURE",
+      figure: {
+        src: "/assets/images/home-signal-flow.webp",
+        alt: { zh: "六層堆疊訊號流與決策閉環示意——底層為 8 大工藝機台", en: "Six-layer signal flow with the decision loop — eight process tools at the base" },
+      },
       block: {
         kind: "defs",
         items: [
           {
             term: { zh: "L1 輸入層", en: "L1 Input Layer" },
             desc: {
-              zh: "八類工藝機台透過 SECS-GEM / GEM300 協議接入 EAP，OPC UA 收攏廠務自動化訊號，傳感網絡覆蓋溫濕度、震動與電力品質——所有原始訊號在進入數據層前完成協議轉換與邊緣預處理。",
-              en: "Eight process tool classes connect to EAP via SECS-GEM / GEM300; OPC UA aggregates facility automation signals; sensor networks cover temperature, vibration, and power quality — all raw signals undergo protocol conversion and edge pre-processing before entering the data layer.",
+              zh: "八類工藝機台透過 SECS-GEM / GEM300 協議接入 EAP，OPC UA 收攏廠務自動化訊號，傳感網絡覆蓋溫濕度、震動與電力品質——所有原始訊號在進入數據層前完成協議轉換與邊緣預處理——八類機台並各自對應一組前沿 AI 模型：缺陷分類、FDC、物理仿真代理與數字孿生。",
+              en: "Eight process tool classes connect to EAP via SECS-GEM / GEM300; OPC UA aggregates facility automation signals; sensor networks cover temperature, vibration, and power quality — all raw signals undergo protocol conversion and edge pre-processing before entering the data layer — and each of the eight tool classes carries its own frontier AI model set: defect classification, FDC, physics surrogates, and digital twins.",
             },
           },
           {

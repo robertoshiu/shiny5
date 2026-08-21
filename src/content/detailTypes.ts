@@ -28,6 +28,10 @@ export interface DetailSection {
   heading: I18n;
   /** Optional short kicker shown under the heading (English mono label, e.g. "// FIG.03"). */
   kicker?: string;
+  /** Optional full-width figure image rendered between the heading and the block. */
+  figure?: { src: string; alt: I18n };
+  /** Optional full-bleed background image behind the section body (dimmed). */
+  backdrop?: { src: string; opacity?: number };
   block: DetailBlock;
 }
 

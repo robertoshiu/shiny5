@@ -81,26 +81,28 @@ All font choices, colors, spacing, and aesthetic direction are defined there.
 Do not deviate without explicit user approval.
 In QA mode, flag any code that does not match DESIGN.md.
 
-## Model Dispatch Policy
-Main loop退居純編排者:所有實質動作一律透過 Agent tool 派發給正確層級的 subagent(指定 `model` 參數),每次動作都必須嚴格遵守:
+## 编排者模式（Model Dispatch Policy）
 
-| 動作類型 | model |
-|---|---|
-| 查詢（搜尋、lookup、唯讀探索、機械性雜務） | `haiku` |
-| 工具（寫程式、實作、build/test、腳本、改檔） | `sonnet` |
-| 執行（判斷、綜合、設計、規劃、code review） | `opus` |
+主循环（Fable）是编排器：负责规划、分解、决策、最终综合；其他所有实质动作一律透過 Agent tool 派發给正确层级的 subagent（指定 `model` 参数）。保持编排器上下文精简。**始终先展示计划，然后执行。**
 
+| 层级 | 适用动作 | model |
+|---|---|---|
+| 高推理阶段 | 架构、复杂调试、算法设计、skill 调用、code review | `opus` |
+| 机械性任务 | 样板代码、测试、脚本、简单修改、bash | `sonnet` |
+| 快速动作类 | 查询（搜索、lookup、只读探索）、commit、fetch | `haiku` |
 
-Main loop 只保留:
-- 與使用者對話與回報
-- 設計、規劃、code review 的思考本身
-- skill 調用
-- 撰寫 agent prompt、讀 agent 報告
-- 記憶檔/設定檔簿記等最小黏合
+各层级行为要求（写进派发 prompt）：
+- **Opus**：深入思考，返回一个供编排器可据以行动的简洁结论。考虑多个假设并加以证伪；在得出结论前先阅读相关文件，绝不臆测。可执行的结论放最前面，核心理由放后面，风险只在确实重要时列出。
+- **Sonnet**：不走捷径，不留占位符。遵循周围代码的模式。遇到并非琐碎的决策时，停下来上报给编排器，不擅自发挥。
+- **Haiku**：只做被要求的查询/杂务，原样回报结果。
+- Codex (/codex:rescue --background) 是一位与 Opus
+  平级的Senior工程师，视角不同。把它当作同侪，
+  而非评审者。
+- 一般决策：把同一个问题并行交给 Opus + Codex，
+  综合两者中最好的部分，不向任何一方
+  展示对方的答案。
+- 對抗審查席一律用 Codex (/codex:adversarial-review)，
+  一般審查席一律用 Codex (/codex:review) 取代 Opus。
+- 高風險複雜决策：把高難度綜合判斷決策问题徵詢 Fusion (/fusion codex)
 
-拿不準是「黏合」還是「工作」時,一律派發。
-
-- **Analysis-tier (執行) work runs through Fusion itself.** When a task is a judgment / synthesis / design /
-  planning problem, auto-invoke `/fusion` instead of answering solo — default to **一般分析
-  (General)** and **ask once before switching to 深度分析 (Deep)**. This is exactly what the skill's own
-  `description` now auto-triggers on.
+Main loop 只保留：与使用者对话与回报、撰写 agent prompt、读 agent 报告、记忆档/设定档簿记等最小黏合。拿不准是「黏合」还是「工作」时，一律派发。

@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { HeroParticles } from '@/components/hero/HeroParticles';
+import { asset } from '@/lib/asset';
 
 type Lang = '中' | 'EN';
 
@@ -35,6 +37,25 @@ export function HeroLanding({
   const isZh = lang === '中';
   const chips = isZh ? CHIPS_ZH : CHIPS_EN;
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Some browsers don't reliably apply the `muted` prop on mount, so force it
+  // imperatively too — autoplay is blocked otherwise.
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.muted = true;
+  }, []);
+
+  // Play while the hero is visible, pause when it's hidden behind the slider.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (visible) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [visible]);
+
   return (
     <div
       aria-hidden={!visible}
@@ -51,6 +72,25 @@ export function HeroLanding({
         transition: 'opacity 600ms ease',
       }}
     >
+      {/* Opening ambience video — MEDIA-PROMPTS §2.4: looping background plate
+          behind the particle field, opacity 0.22. */}
+      <video
+        ref={videoRef}
+        src={asset('/assets/home-opening.mp4')}
+        muted
+        loop
+        playsInline
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          opacity: 0.22,
+          pointerEvents: 'none',
+        }}
+      />
+
       {/* Particle background — absolute to fill this container.
           Paused while hidden so we don't render two GL scenes at once. */}
       <HeroParticles active={visible} />

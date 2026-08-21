@@ -15,6 +15,7 @@ import { Footer } from "./chrome/Footer";
 import { CircularMenu } from "./chrome/CircularMenu";
 import { useAudio } from "./chrome/audio/useAudio";
 import { InspectPanel } from "./chrome/InspectPanel";
+import { HomeBackdrop } from "./chrome/HomeBackdrop";
 import { DETAILS } from "@/content/details";
 
 const TOTAL = SLIDES.length; // 4
@@ -59,6 +60,9 @@ export default function OranoExperience() {
   // ---- Engine hookup: observe slide changes (covers keyboard nav too) ----
   const handleReady = useCallback((exp: Experience) => {
     expRef.current = exp;
+    // phase is always "loading" at engine-ready time, so the hero landing
+    // fully covers the canvas — skip the GPU draw until it's dismissed.
+    exp.renderPaused = true;
     exp.onChange = (i: number) => {
       setSlideIndex(i);
       setFocused(false);
@@ -86,6 +90,11 @@ export default function OranoExperience() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
+  }, [phase]);
+
+  // ---- Pause GPU draw while the opaque hero landing covers the canvas ----
+  useEffect(() => {
+    if (expRef.current) expRef.current.renderPaused = phase !== "slider";
   }, [phase]);
 
   // ---- HeroLanding CTA: enter experience on user gesture, start audio ----
@@ -168,6 +177,11 @@ export default function OranoExperience() {
     <>
       {/* WebGL world — fixed inset-0 z-0, behind everything */}
       <ExperienceCanvas onReady={handleReady} />
+
+      {/* Home (Forge) cleanroom backdrop — two-layer parallax under the HUD so
+          the yellow wireframe cluster tool floats inside a real yellow-bay
+          aisle. Fades with the home slide. */}
+      <HomeBackdrop active={phase === "slider" && slideIndex === 0 && !menuOpen} />
 
       {/* Hero landing screen (z-50) — replaces the old Loader UI.
           Kept mounted always (visibility-toggled) so its WebGL particle context

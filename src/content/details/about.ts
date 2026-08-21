@@ -10,6 +10,10 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "使命與定位", en: "Mission & Positioning" },
       kicker: "// 01 · MISSION & POSITIONING",
+      figure: {
+        src: "/assets/images/about-litho-scanner.webp",
+        alt: { zh: "黃光區內完全密閉的 DUV 光刻掃描機，load port 停靠 FOUP", en: "A fully enclosed DUV lithography scanner in the yellow bay, FOUP docked at the load port" },
+      },
       block: {
         kind: "list",
         items: [
@@ -29,8 +33,8 @@ export const slideDetail: SlideDetail = {
           {
             term: { zh: "L1 輸入層", en: "L1 Input Layer" },
             desc: {
-              zh: "8 大工藝機台 · SECS-GEM / GEM300 · OPC UA 廠務 · 傳感網絡",
-              en: "8 process tool types · SECS-GEM / GEM300 · OPC UA facility automation · sensor networks",
+              zh: "8 大工藝設備全數接入 · SECS-GEM / GEM300 · 逐台 AI／數字孿生 · OPC UA 廠務",
+              en: "All 8 process tool classes connected · SECS-GEM / GEM300 · per-tool AI and digital twins · OPC UA facilities",
             },
           },
           {
@@ -74,6 +78,10 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "治理與責任", en: "Governance & Accountability" },
       kicker: "// 03 · GOVERNANCE & ACCOUNTABILITY",
+      figure: {
+        src: "/assets/images/about-gate-timeline.webp",
+        alt: { zh: "八道交付 Gate 里程碑時間軸與責任歸屬示意", en: "Eight delivery-gate milestone timeline with accountability bands" },
+      },
       block: {
         kind: "defs",
         items: [
@@ -115,6 +123,7 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "關鍵數字", en: "Key Figures" },
       kicker: "// 06 · KEY FIGURES",
+      backdrop: { src: "/assets/images/about-fab-interior-wide.webp", opacity: 0.18 },
       block: {
         kind: "stats",
         items: [

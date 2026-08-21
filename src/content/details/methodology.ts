@@ -141,7 +141,7 @@ export const slideDetail: SlideDetail = {
         items: [
           { zh: "六層架構設計文件與 BOM", en: "Six-layer architecture docs & BOM" },
           { zh: "MES FAB300 設定基線（7 模組）", en: "MES FAB300 configuration baseline (7 modules)" },
-          { zh: "AI 模型基線（良率 / DR 預測）", en: "AI model baselines (yield / DR prediction)" },
+          { zh: "8 大工藝設備 AI 模型基線（數字孿生／物理仿真／良率與 FDC）", en: "AI baselines for all 8 process tool classes (digital twin / physics simulation / yield and FDC)" },
           { zh: "OT 安全 Zone/Conduit 策略", en: "OT security Zone/Conduit policy" },
           { zh: "DR 演練腳本與驗收標準", en: "DR drill scripts & acceptance criteria" },
         ],

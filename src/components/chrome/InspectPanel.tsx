@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import type { SlideDetail, DetailBlock, I18n } from "@/content/detailTypes";
+import { asset } from "@/lib/asset";
 
 /* ── Types ───────────────────────────────────────────────────────────────── */
 
@@ -570,8 +571,37 @@ export function InspectPanel({ detail, lang, onClose }: Props) {
                 }}
               >
                 <div style={{ overflow: "hidden" }}>
-                  <div style={{ padding: "4px 24px 22px" }}>
-                    <BlockRenderer block={section.block} lang={lang} />
+                  <div style={{ padding: "4px 24px 22px", position: "relative" }}>
+                    {section.backdrop && (
+                      <div
+                        aria-hidden
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          backgroundImage: `url(${asset(section.backdrop.src)})`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                          opacity: section.backdrop.opacity ?? 0.18,
+                          pointerEvents: "none",
+                        }}
+                      />
+                    )}
+                    <div style={{ position: "relative", zIndex: 1 }}>
+                      {section.figure && (
+                        <img
+                          src={asset(section.figure.src)}
+                          alt={tStr(section.figure.alt, lang)}
+                          loading="lazy"
+                          style={{
+                            width: "100%",
+                            display: "block",
+                            border: "1px solid rgba(255,255,255,0.1)",
+                            marginBottom: 16,
+                          }}
+                        />
+                      )}
+                      <BlockRenderer block={section.block} lang={lang} />
+                    </div>
                   </div>
                 </div>
               </div>

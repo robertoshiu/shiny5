@@ -28,6 +28,10 @@ export default class Experience {
   /** Fired with the new slide index whenever the active slide changes. */
   onChange: ((index: number) => void) | null = null;
 
+  /** While true, tick still advances camera/world state but skips the GPU draw.
+      Used while the opaque hero landing fully covers the canvas. */
+  renderPaused = false;
+
   private offResize: () => void;
   private offTick: () => void;
 
@@ -89,6 +93,7 @@ export default class Experience {
   private update(): void {
     this.camera.update();
     this.world.update(this.time.elapsed);
+    if (this.renderPaused) return;
     this.renderer.update();
   }
 
