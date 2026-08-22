@@ -59,6 +59,9 @@ export function HeroLanding({
   return (
     <div
       aria-hidden={!visible}
+      // Drop the fully-transparent, click-through subtree out of the tab order
+      // when hidden behind the slider.
+      inert={!visible ? true : undefined}
       style={{
         position: 'fixed',
         inset: 0,
@@ -94,6 +97,8 @@ export function HeroLanding({
         muted
         loop
         playsInline
+        aria-hidden="true"
+        tabIndex={-1}
         style={{
           position: 'absolute',
           inset: 0,

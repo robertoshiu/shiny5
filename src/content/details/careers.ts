@@ -45,7 +45,7 @@ export const slideDetail: SlideDetail = {
             title: { zh: "T4 網絡", en: "T4 Network Fabric" },
             body: {
               zh: "Quantum-X800 InfiniBand 800Gb/s AI Fabric、Spectrum-X 東西向交換及南北向生產網設計與維運。",
-              en: "Quantum-X800 InfiniBand 800 Gb/s AI Fabric, Spectrum-X east-west switching, and southbound production network design and operations.",
+              en: "Quantum-X800 InfiniBand 800 Gb/s AI Fabric, Spectrum-X east-west switching, and north–south production network design and operations.",
             },
             tag: { zh: "Quantum-X800 · Spectrum-X · OT 網段", en: "Quantum-X800 · Spectrum-X · OT Segment" },
           },

@@ -49,6 +49,11 @@ export default function OranoExperience() {
   const [lang, setLang] = useState<"中" | "EN">("中");
   const [focused, setFocused] = useState(false);
 
+  // Keep the document's declared language in sync with the UI language toggle.
+  useEffect(() => {
+    document.documentElement.lang = lang === "中" ? "zh-Hant" : "en";
+  }, [lang]);
+
   // Audio manager — keep a fresh ref so engine/event callbacks always read the
   // latest (mute-aware) `play`, not a stale closure captured at construction.
   const audio = useAudio();

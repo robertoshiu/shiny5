@@ -39,6 +39,10 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "Blackwell Ultra 算力底座", en: "Blackwell Ultra AI Compute" },
       kicker: "// 01 · AI COMPUTE",
+      figure: {
+        src: "/assets/images/technology-ai-fabric-hall.webp",
+        alt: { zh: "液冷 AI 超算機房冷通道——GB300 機櫃列與品牌黃燈帶", en: "Liquid-cooled AI hall cold aisle — GB300 rack rows under the brand-yellow light strip" },
+      },
       block: {
         kind: "defs",
         items: [
@@ -123,7 +127,7 @@ export const slideDetail: SlideDetail = {
               zh: "InF-ATPG 以 FFR 劃分 + 量子啟發 GNN + DQN 將回溯次數降低 55.06%、UFP 僅 0.50%；Synopsys TSO.ai 黑盒調優縮減圖樣 20–25%（部分案例 >50%）；LITE 以標準單元掃描增強配合 SCOAP 再減 31%。",
               en: "InF-ATPG (FFR partitioning + quantum-inspired GNN + DQN) cuts backtracks by 55.06% at 0.50% UFP; Synopsys TSO.ai black-box tuning reduces pattern count 20–25% (over 50% in some cases); LITE adds standard-cell scan enhancement with SCOAP for a further 31%.",
             },
-            tag: { zh: "回溯 −55.06% · 圖樣 −31%", en: "BACKTRACK −55.06%" },
+            tag: { zh: "回溯 −55.06% · 圖樣 −31%", en: "BACKTRACK −55.06% · PATTERNS −31%" },
           },
           {
             term: { zh: "引擎駐留位置", en: "Where the Engines Run" },
@@ -139,6 +143,10 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "高量產 MES 平台（FAB300）", en: "HVM MES Platform (FAB300)" },
       kicker: "// 03 · MES · FAB300",
+      figure: {
+        src: "/assets/images/technology-fab300-modules.webp",
+        alt: { zh: "FAB300 七模組平台示意", en: "FAB300 seven-module platform plate" },
+      },
       block: {
         kind: "list",
         items: [

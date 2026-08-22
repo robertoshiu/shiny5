@@ -128,12 +128,12 @@ export const slideDetail: SlideDetail = {
             en: "Response time: within 2 business days",
           },
           {
-            zh: "服務語言：繁體中文 · 英文 · 简体中文",
+            zh: "服務語言：繁體中文 · 英文 · 簡體中文",
             en: "Languages: Traditional Chinese · English · Simplified Chinese",
           },
           {
-            zh: "座標：N 24°08′ E 120°41′ · 臺灣 · 新竹科學工業園區附近",
-            en: "Coordinates: N 24°08′ E 120°41′ · Taiwan · Hsinchu Science Park vicinity",
+            zh: "座標：N 24°46′ E 120°59′ · 臺灣 · 新竹科學工業園區附近",
+            en: "Coordinates: N 24°46′ E 120°59′ · Taiwan · Hsinchu Science Park vicinity",
           },
         ],
       },

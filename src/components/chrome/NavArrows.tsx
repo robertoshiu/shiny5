@@ -5,9 +5,11 @@ import { useState } from "react";
 interface ArrowButtonProps {
   direction: "prev" | "next";
   onClick: () => void;
+  /** Hidden (transparent, click-through) at the first/last slide — keep it out of tab order too. */
+  disabled?: boolean;
 }
 
-function ArrowButton({ direction, onClick }: ArrowButtonProps) {
+function ArrowButton({ direction, onClick, disabled }: ArrowButtonProps) {
   const [hovered, setHovered] = useState(false);
   const isPrev = direction === "prev";
 
@@ -17,6 +19,8 @@ function ArrowButton({ direction, onClick }: ArrowButtonProps) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-label={isPrev ? "Previous slide" : "Next slide"}
+      disabled={disabled}
+      tabIndex={disabled ? -1 : undefined}
       style={{
         width: 52,
         height: 52,
@@ -103,7 +107,7 @@ export function NavArrows({
         }}
         className="max-md:hidden"
       >
-        <ArrowButton direction="prev" onClick={onPrev} />
+        <ArrowButton direction="prev" onClick={onPrev} disabled={!showPrev} />
       </div>
 
       {/* Next — right edge */}
@@ -116,7 +120,7 @@ export function NavArrows({
           transition: "opacity 0.3s ease",
         }}
       >
-        <ArrowButton direction="next" onClick={onNext} />
+        <ArrowButton direction="next" onClick={onNext} disabled={!showNext} />
       </div>
     </>
   );

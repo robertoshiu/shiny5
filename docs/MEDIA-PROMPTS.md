@@ -287,8 +287,8 @@ Elevated wide photograph across a working semiconductor fab bay from a mezzanine
 | 03 | 薄膜沉積 Thin-Film | 貝氏 PINN 電遷移物理仿真 | 溫度 **MAE 0.35%** |
 | 04 | 擴散熱處理 Diffusion | DeepONet + KAN 溫場代理模型 | **MAPE 0.035%**、訓練成本 **−62×** |
 | 05 | 離子注入 Implant | XGBoost 良率預測 + 共形預測區間 | 共形分位數 **90%** 覆蓋保證 |
-| 06 | CMP 化學機械研磨 | 3D 時空 Transformer + 耗材數字孿生 | 動態熱點基準 **>2D/3D CNN** |
-| 07 | 濕法清洗 Wet Clean | G2LGAN 缺陷分類 | 準確率 **98.39%** |
+| 06 | CMP 化學機械研磨 | 3D 時空 Transformer（同源架構遷移）+ 耗材數字孿生 | 同源基準 **>2D/3D CNN**（架構遷移） |
+| 07 | 濕法清洗 Wet Clean | G2LGAN 晶圓圖（wafer-map）缺陷分類 | 準確率 **98.39%** |
 | 08 | 量測檢測 Metrology | ViT 少樣本 SEM + e-Beam 加速 + GPU 適應性測試 | e-Beam 檢測 **3×**、測試時間 **−25%** |
 
 - **製作規範**：矩陣為八列水平長條，各列左端一個 28px 的機台線框圖示（與 §2.2 底層圖示共用同一組資產）。量化數字用 Blender Pro Thin 大字級、`#ffe600` 上色 —— 這些數字是整頁的視覺焦點，不可被灰階說明文字淹沒。四欄以極細 `#242424` 分隔線區隔而非框線。hover 該列時整列以加法混合微微發光。交付層級欄以六格小方塊表示 L1–L6，該方案涵蓋的層級填黃。
@@ -298,7 +298,7 @@ Elevated wide photograph across a working semiconductor fab bay from a mezzanine
 Abstract matrix plate of eight horizontal rows and four columns rendered as an ultra-minimal technical grid, each row anchored on the left by a small hollow wireframe machine glyph, ultra-thin 1px column separators in dark grey, one row highlighted with a faint additive glow sweep, a compact array of six small squares at the right end of each row with some squares filled brand-yellow #ffe600, technical schematic aesthetic, pure #05070f background, thin 1px white line-art wireframe, additive glow on line intersections, faint 40px grid underlay in #1f1f1f, orthographic projection, no labels no text no numbers, generous margins, flat vector feel with subtle bloom, dark HUD interface plate --ar 16:9 --style raw --v 6.1 --no text, letters, numbers, watermark, logo, table borders, heavy grid lines, 3d bevel, drop shadow, gradient mesh, clutter
 ```
 
-- **繁中說明**：八列四欄的極簡技術矩陣底版，每列左端一個機台線框圖示、右端六格 L1–L6 覆蓋指示方塊，欄位僅以極細深灰線分隔；量化數字（5–12×、MAPE 0.035%、98.39%、3×）一律以 Blender Pro Thin 品牌黃大字後製疊加，是全圖視覺焦點。
+- **繁中說明**：八列四欄的極簡技術矩陣底版，每列左端一個機台線框圖示、右端六格 L1–L6 覆蓋指示方塊，欄位僅以極細深灰線分隔；量化數字（5–12×、MAPE 0.035%、98.39% wafer-map 缺陷分類、3×）一律以 Blender Pro Thin 品牌黃大字後製疊加，是全圖視覺焦點。
 
 ---
 
@@ -548,7 +548,7 @@ Abstract schematic plate with eight hexagonal cells arranged in two rows of four
 ### 8.1 `contact-fab-dusk-aerial.webp` — 廠區 dusk 空拍
 
 - **類型**：photo
-- **用途與位置**：`// DIRECT.02 · DIRECT CONTACT` 的 CTA 底圖（壓暗至 `opacity: 0.35`，聯絡資訊與 `hello@shinylogic.tech` 疊在上方）。也是全站唯一的「外部世界」視角，作為結尾的情緒收束。
+- **用途與位置**：`// DIRECT.02 · DIRECT CONTACT` 的 CTA 底圖（壓暗至 `opacity: 0.35`，聯絡資訊與 `quito@shinylogic.com` 疊在上方）。也是全站唯一的「外部世界」視角，作為結尾的情緒收束。
 - **規格**：`--ar 21:9`，3840×1646，WebP q80，≤ 450 KB。
 - **注意**：科學園區語境 —— 低矮無窗量體、大型化學儲槽與 gas yard、密集廠務管線橋、周邊變電站，而非玻璃帷幕辦公大樓。
 - **圖片提示詞**：
@@ -581,7 +581,7 @@ Extreme close-up product photograph of a stainless steel ultra-high-vacuum chamb
 - **類型**：graphic-infographic
 - **用途與位置**：`// ENGAGE.00 · HOW WE WORK` 區塊主圖。四步：需求評估 → 架構設計 → 建置整合 → 維運交接。
 - **規格**：`--ar 16:9`（桌機）/ `--ar 3:4`（行動版垂直），SVG，≤ 80 KB。
-- **製作規範**：四個節點以水平流程排列，節點之間為帶箭頭的 1px 白線。每節點為圓形，內含 Blender Pro Thin 的 `01`–`04`。當前步驟（或 hover 步驟）填黃。節點下方為 Nunito Sans Light 的步驟名與一行說明，最右端接到 `hello@shinylogic.tech` 的 CTA。與 §3.2 Gate 時間軸、§7.3 職能圖共用同一節點語彙，形成一致的系統感。
+- **製作規範**：四個節點以水平流程排列，節點之間為帶箭頭的 1px 白線。每節點為圓形，內含 Blender Pro Thin 的 `01`–`04`。當前步驟（或 hover 步驟）填黃。節點下方為 Nunito Sans Light 的步驟名與一行說明，最右端接到 `quito@shinylogic.com` 的 CTA。與 §3.2 Gate 時間軸、§7.3 職能圖共用同一節點語彙，形成一致的系統感。
 - **底版生成提示詞**：
 
 ```
@@ -602,7 +602,7 @@ Abstract horizontal process flow plate, four evenly spaced circular nodes connec
   - 2–4.5s：掃描線碎解成八個發光節點，散佈於畫面（對應八大工藝設備，可與 §9.5 圖示組造型呼應）
   - 4.5–6.5s：八個節點之間細白線逐一連通，網絡成形
   - 6.5–8s：整張網絡向畫面中心塌縮匯聚成單一黃色菱形接口（沿用 §3.2 Gate 節點的菱形語彙）
-  - 8–9s：接口留在中央偏左，右側大片留白定格，供 `hello@shinylogic.tech` 與 CTA 文字疊上
+  - 8–9s：接口留在中央偏左，右側大片留白定格，供 `quito@shinylogic.com` 與 CTA 文字疊上
 - **製作建議**：**建議以 After Effects 或前端 SVG/Canvas 動畫實作**。這支影片的論點是「八個東西收成一個」，節點數量必須精確為八、連線必須真的連通、末幀留白必須精準對齊 CTA 排版格線 —— 這三件事生成模型都無法保證。下方提示詞供產出參考動態或作為分鏡依據。文字層一律後期合成。
 - **影片提示詞**：
 
@@ -610,7 +610,7 @@ Abstract horizontal process flow plate, four evenly spaced circular nodes connec
 Locked-off static camera on a dark void, a stainless steel vacuum chamber materialises as a precise white 1px wireframe outline floating in the centre of frame, a single brand-yellow #ffe600 scan line sweeps slowly down across the chamber surface from top to bottom over two seconds, the scan line then shatters and disperses into exactly eight small glowing yellow nodes that drift outward and settle into a loose constellation across the frame, thin 1px white connector lines then draw themselves between the nodes one at a time until all eight are linked into a single network, the entire network contracts and collapses inward toward the centre over one and a half seconds until every node converges into one solid brand-yellow diamond interface marker with additive glow, the diamond settles slightly left of centre and holds perfectly still while the right half of the frame remains pure empty #05070f, nine second duration, cinematic slow deliberate camera movement, absolutely no camera movement locked tripod, 24fps cinematic motion blur, dark navy-black #05070f environment, single yellow #ffe600 accent light source, cool white fill, low saturation grade, high micro-contrast, no lens whip, no crash zoom, calm engineered atmosphere, ends on a still held frame, photorealistic --no text, letters, numbers, watermark, logo, brand marks, people, camera shake, zoom, particle explosion, sparks, smoke, lens flare, orange teal grade, oversaturated colors, clutter
 ```
 
-- **繁中說明**：固定機位、純黑虛空中，真空腔體以白色 1px 線框浮現，一道品牌黃掃描線由上而下掠過腔體（2 秒）後碎解成**恰好八個**發光黃節點散開；細白連線逐一將八點連通成網絡，隨即整網向中心塌縮匯聚為單一黃色菱形交付接口，最終定格在中央偏左、右半幅維持純淨留白供 CTA 與 `hello@shinylogic.tech` 疊上。節點數必須精確為八（對應八大工藝設備），末幀留白須對齊 CTA 排版格線，故建議以 AE 或前端動畫實作而非生成。
+- **繁中說明**：固定機位、純黑虛空中，真空腔體以白色 1px 線框浮現，一道品牌黃掃描線由上而下掠過腔體（2 秒）後碎解成**恰好八個**發光黃節點散開；細白連線逐一將八點連通成網絡，隨即整網向中心塌縮匯聚為單一黃色菱形交付接口，最終定格在中央偏左、右半幅維持純淨留白供 CTA 與 `quito@shinylogic.com` 疊上。節點數必須精確為八（對應八大工藝設備），末幀留白須對齊 CTA 排版格線，故建議以 AE 或前端動畫實作而非生成。
 
 ---
 
@@ -753,5 +753,6 @@ A set of eight minimal technical line-art icons arranged in a grid, each icon a 
 - [ ] 無任何文字、浮水印、品牌標誌殘留（生成模型常在角落留下偽造簽名，需放大檢查四角）
 - [ ] 檔名符合 `<page>-<slot>.<ext>` 規則，置於 `public/assets/media/`
 - [ ] 體積在 §1.5 上限內；影片附有 `-poster.webp`（循環型取首幀、一次性論證型取末幀，見 §1.3）
-- [ ] 資訊圖的所有數字為手工排版且與 §4.1 表格數值一致（−5–12× / 92% / 逃逸 −15% / MAE 0.35% / MAPE 0.035% / 訓練成本 −62× / 90% 覆蓋 / 98.39% / 3× / −25%）
+- [ ] 資訊圖的所有數字為手工排版且與 §4.1 表格數值一致（−5–12× / 92% / 逃逸 −15% / MAE 0.35% / MAPE 0.035% / 訓練成本 −62× / 90% 覆蓋 / 98.39% wafer-map 缺陷分類 / 3× / −25%；CMP 列數字為同源基準，非機台實績）
 - [ ] 與相鄰素材並排檢視，確認像是同一次拍攝／同一套系統
+- [ ] 聯絡資訊一致性：素材內疊字的 email／網域必須與站上 `src/content/details/contact.ts` 現值一致（現為 quito@shinylogic.com）

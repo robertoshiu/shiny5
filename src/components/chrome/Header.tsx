@@ -97,7 +97,8 @@ export function Header({ menuOpen, onOpenMenu, onCloseMenu, headerLabel, menuLab
       )}
 
       {/* ---- Top-right: menu trigger ---- */}
-      <div
+      <button
+        type="button"
         className="flex items-center"
         style={{
           position: "fixed",
@@ -107,8 +108,12 @@ export function Header({ menuOpen, onOpenMenu, onCloseMenu, headerLabel, menuLab
           pointerEvents: "auto",
           zIndex: 10,
           cursor: "pointer",
+          background: "none",
+          border: "none",
+          padding: 0,
+          font: "inherit",
+          color: "inherit",
         }}
-        role="button"
         aria-label={menuOpen ? "Close menu" : "Open menu"}
         onClick={menuOpen ? onCloseMenu : onOpenMenu}
       >
@@ -146,7 +151,7 @@ export function Header({ menuOpen, onOpenMenu, onCloseMenu, headerLabel, menuLab
         ) : (
           <HamburgerIcon />
         )}
-      </div>
+      </button>
     </>
   );
 }

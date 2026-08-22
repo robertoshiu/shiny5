@@ -41,6 +41,12 @@ body {
   box-sizing: border-box;
 }
 
+/* High-contrast keyboard focus ring (a11y) */
+:focus-visible {
+  outline: 2px solid #ffe600;
+  outline-offset: 2px;
+}
+
 /* Blender Pro is a wide technical display face; emulate its tracking defaults */
 .font-display {
   font-family: var(--font-display);
@@ -108,17 +114,14 @@ body {
 /* === end chrome === */
 
 /* ─── Hero fonts (ported from shiny4) ────────────────────────────────────── */
+/* Sourced from src/fonts/ (not public/) via relative url() so webpack resolves
+   them through the asset pipeline and applies the GitHub Pages basePath —
+   an absolute `/fonts/...` path bypasses that and 404s under /shiny5.
+   "Nunito Sans" (a distinct family from the next/font --font-nunito used
+   elsewhere) had no usages anywhere in src/, so its @font-face was removed. */
 @font-face {
   font-family: "Fraunces";
-  src: url(/fonts/fraunces-latin.woff2) format('woff2');
-  font-display: swap;
-  font-weight: 100 900;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "Nunito Sans";
-  src: url(/fonts/nunito-sans-latin.woff2) format('woff2');
+  src: url(../fonts/fraunces-latin.woff2) format('woff2');
   font-display: swap;
   font-weight: 100 900;
   font-style: normal;
@@ -126,7 +129,7 @@ body {
 
 @font-face {
   font-family: "Spline Sans Mono";
-  src: url(/fonts/spline-sans-mono-latin.woff2) format('woff2');
+  src: url(../fonts/spline-sans-mono-latin.woff2) format('woff2');
   font-display: swap;
   font-weight: 100 900;
   font-style: normal;

@@ -8,7 +8,7 @@ export const slideDetail: SlideDetail = {
   },
   sections: [
     {
-      heading: { zh: "六層 × 階段交付矩陣", en: "Six-Layer Delivery Matrix" },
+      heading: { zh: "六大交付工作流 × 四階段", en: "Six Delivery Workstreams × Four Phases" },
       kicker: "// FIG.02 · DELIVERY SCOPE MATRIX",
       block: {
         kind: "table",

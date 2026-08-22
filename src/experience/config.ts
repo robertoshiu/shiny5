@@ -242,7 +242,7 @@ export const SLIDES: SlideConfig[] = [
     title: "Engage",
     kicker: "07 — CONTACT // ENGAGE",
     description:
-      "顯藝科技直接為您的晶圓廠交付並承擔 IT/OT+AI 全棧的建置、整合與維運責任，並交還 100% 歸檔的跨廠範本。預約建置規劃諮詢、技術評估或招募對話：quito@shinylogic.com。",
+      "顯藝科技直接為您的晶圓廠交付並承擔 IT/OT+AI 全棧的建置、整合與維運責任，並交還 100% 歸檔的跨廠範本。預約建置規劃諮詢、技術評估、供應商協調或招募對話：quito@shinylogic.com。",
     descriptionEn:
       "ShinyLogic delivers and owns the full IT/OT+AI stack build, integration, and operations for your fab — and hands back 100%-archived cross-fab templates. For build planning, technical advisory, vendor coordination, or recruitment: quito@shinylogic.com.",
     soundAmbient: "under",

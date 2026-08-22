@@ -26,10 +26,15 @@ export default class Navigation {
   }
 
   next(): void {
+    // Keyboard-only entry point (ArrowRight) — don't advance the slide while
+    // the inspect focus or the circular menu overlay is open.
+    if (this.focused || this.menuOpen) return;
     this.goTo(this.currentIndex + 1);
   }
 
   prev(): void {
+    // Keyboard-only entry point (ArrowLeft) — same guard as next().
+    if (this.focused || this.menuOpen) return;
     this.goTo(this.currentIndex - 1);
   }
 

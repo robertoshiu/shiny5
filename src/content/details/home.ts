@@ -15,7 +15,7 @@ export const slideDetail: SlideDetail = {
         items: [
           {
             value: "Gate×8",
-            label: { zh: "一次性建置", en: "One-time Build Investment" },
+            label: { zh: "8-Gate 交付治理", en: "8-Gate Delivery Governance" },
             sub: { zh: "六層全棧 · 逐道 Gate 把關", en: "Six-layer full stack · gated delivery" },
           },
           {
