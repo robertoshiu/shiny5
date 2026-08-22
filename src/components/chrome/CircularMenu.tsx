@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SLIDES } from "@/experience/config";
+import { asset } from "@/lib/asset";
 
 interface CircularMenuProps {
   onSelect: (index: number) => void;
@@ -92,6 +93,27 @@ export function CircularMenu({ onSelect, onClose }: CircularMenuProps) {
           position: "absolute",
           inset: 0,
           background: "rgba(5,7,15,0.2)",
+        }}
+      />
+
+      {/* Datamosh band — MEDIA-PROMPTS §9.2: glitch strip across the top edge,
+          screen-blended over the scrim so the black background disappears and
+          only the blue glitch streaks show through. Mounted only while the
+          menu itself is (parent renders CircularMenu conditionally on
+          menuOpen), so no separate opacity transition is needed here. */}
+      <div
+        aria-hidden
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100vw",
+          aspectRatio: "2872 / 547",
+          backgroundImage: `url(${asset("/assets/images/shared-menu-backdrop.webp")})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          mixBlendMode: "screen",
+          pointerEvents: "none",
         }}
       />
 

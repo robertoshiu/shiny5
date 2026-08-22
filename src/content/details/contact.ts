@@ -47,6 +47,10 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "諮詢類型說明", en: "Inquiry Types" },
       kicker: "// INFO.03 · INQUIRY TYPES",
+      figure: {
+        src: "/assets/images/contact-vacuum-flange.webp",
+        alt: { zh: "真空腔體 CF 法蘭與觀察窗特寫", en: "Close-up of a vacuum-chamber CF flange and viewport" },
+      },
       block: {
         kind: "defs",
         items: [
@@ -111,6 +115,7 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "直接聯絡", en: "Direct Contact" },
       kicker: "// DIRECT.02 · DIRECT CONTACT",
+      backdrop: { src: "/assets/images/contact-fab-dusk-aerial.webp", opacity: 0.35 },
       block: {
         kind: "list",
         items: [

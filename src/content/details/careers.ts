@@ -10,6 +10,10 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "八大職能", en: "Eight Functions" },
       kicker: "// 02 · TEAM FUNCTIONS",
+      figure: {
+        src: "/assets/images/careers-ccc-console.webp",
+        alt: { zh: "工程團隊在 CCC 中控台監控牆前協作", en: "Engineers collaborating at the CCC control-room monitoring wall" },
+      },
       block: {
         kind: "cards",
         items: [
@@ -158,6 +162,10 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "代表性職缺", en: "Representative Open Roles" },
       kicker: "// 05 · OPEN ROLES",
+      figure: {
+        src: "/assets/images/careers-efem-robot.webp",
+        alt: { zh: "EFEM 機械手臂搬送 300mm 晶圓特寫", en: "EFEM robot arm transferring a 300mm wafer, close-up" },
+      },
       block: {
         kind: "cards",
         items: [
