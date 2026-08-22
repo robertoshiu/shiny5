@@ -186,6 +186,14 @@ export const slideDetail: SlideDetail = {
             tag: { zh: "AI / MLOps · 裝機期 — 試產期 · 中高級 / Senior", en: "AI / MLOps · Install–Trial Phase · Mid-Senior/Senior" },
           },
           {
+            title: { zh: "物理仿真 / 數字孿生 AI 研究工程師", en: "Physics-Simulation / Digital-Twin AI Research Engineer" },
+            body: {
+              zh: "研發製程物理代理模型與設備數字孿生：爐管溫場 DeepONet+KAN 算子學習代理、電遷移貝氏 PINN、LithoDreamer 類生成式光刻世界模型。推論回寫 FAB300 的 APC R2R／SPC-YMS 閉環，在真實量產線上驗證，不取代量測真值。",
+              en: "Develop process physics surrogates and equipment digital twins: DeepONet + KAN operator learning for furnace thermal fields, a Bayesian PINN for electromigration, and a LithoDreamer-class generative lithography world model. Inference writes back into FAB300's APC R2R / SPC-YMS loops, validated on the live production line — never replacing metrology ground truth.",
+            },
+            tag: { zh: "AI / MLOps · 裝機期 — 量產期 · 高級 / Staff", en: "AI / MLOps · Install–HVM Phase · Senior/Staff" },
+          },
+          {
             title: { zh: "OT 資安工程師 / SOC 分析師", en: "OT Security Engineer / SOC Analyst" },
             body: {
               zh: "OT 入侵偵測與資產可視化部署、SIEM/SOAR 規則開發、SOC 24×7 輪值，確保 IEC 62443 與等保 2.0 三級持續合規。",
