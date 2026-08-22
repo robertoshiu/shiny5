@@ -589,17 +589,40 @@ export function InspectPanel({ detail, lang, onClose }: Props) {
                     )}
                     <div style={{ position: "relative", zIndex: 1 }}>
                       {section.figure && (
-                        <img
-                          src={asset(section.figure.src)}
-                          alt={tStr(section.figure.alt, lang)}
-                          loading="lazy"
-                          style={{
-                            width: "100%",
-                            display: "block",
-                            border: "1px solid rgba(255,255,255,0.1)",
-                            marginBottom: 16,
-                          }}
-                        />
+                        section.figure.src.endsWith(".mp4") ? (
+                          <video
+                            src={asset(section.figure.src)}
+                            poster={
+                              section.figure.poster
+                                ? asset(section.figure.poster)
+                                : undefined
+                            }
+                            muted
+                            loop
+                            playsInline
+                            autoPlay
+                            preload="metadata"
+                            aria-label={tStr(section.figure.alt, lang)}
+                            style={{
+                              width: "100%",
+                              display: "block",
+                              border: "1px solid rgba(255,255,255,0.1)",
+                              marginBottom: 16,
+                            }}
+                          />
+                        ) : (
+                          <img
+                            src={asset(section.figure.src)}
+                            alt={tStr(section.figure.alt, lang)}
+                            loading="lazy"
+                            style={{
+                              width: "100%",
+                              display: "block",
+                              border: "1px solid rgba(255,255,255,0.1)",
+                              marginBottom: 16,
+                            }}
+                          />
+                        )
                       )}
                       <BlockRenderer block={section.block} lang={lang} />
                     </div>

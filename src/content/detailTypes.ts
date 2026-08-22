@@ -28,8 +28,12 @@ export interface DetailSection {
   heading: I18n;
   /** Optional short kicker shown under the heading (English mono label, e.g. "// FIG.03"). */
   kicker?: string;
-  /** Optional full-width figure image rendered between the heading and the block. */
-  figure?: { src: string; alt: I18n };
+  /**
+   * Optional full-width figure rendered between the heading and the block.
+   * If `src` ends in ".mp4" it renders as a muted, looping, autoplaying video
+   * (with optional `poster`); otherwise it renders as a still image.
+   */
+  figure?: { src: string; alt: I18n; poster?: string };
   /** Optional full-bleed background image behind the section body (dimmed). */
   backdrop?: { src: string; opacity?: number };
   block: DetailBlock;

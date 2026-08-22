@@ -120,8 +120,8 @@ export const slideDetail: SlideDetail = {
         kind: "list",
         items: [
           {
-            zh: "電子郵件：hello@shinylogic.tech",
-            en: "Email: hello@shinylogic.tech",
+            zh: "電子郵件：quito@shinylogic.com",
+            en: "Email: quito@shinylogic.com",
           },
           {
             zh: "回覆時效：2 個工作天以內",

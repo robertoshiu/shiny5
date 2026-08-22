@@ -136,6 +136,15 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "跨廠複製藍圖", en: "Cross-Fab Replication" },
       kicker: "// FIG.06 · CROSS-FAB REPLICATION",
+      figure: {
+        src: "/assets/methodology-digital-twin-web.mp4",
+        poster: "/assets/images/methodology-digital-twin-poster.webp",
+        alt: {
+          zh: "Omniverse 數字孿生產線——線框與實體疊合的跨廠複製視覺論證",
+          en: "Omniverse digital-twin line — wireframe-over-solid, the visual argument for cross-fab replication",
+        },
+      },
+      backdrop: { src: "/assets/images/methodology-amhs-transport.webp", opacity: 0.18 },
       block: {
         kind: "list",
         items: [
