@@ -78,6 +78,37 @@ function buildTerrainGeometry(): THREE.BufferGeometry {
   return geometry;
 }
 
+/**
+ * The terrain data texture is byte-identical for every slide, so it is fetched,
+ * decoded and uploaded once and shared by all seven terrain materials. Kept for
+ * the page lifetime (never disposed) — a re-created Experience reuses it.
+ */
+let sharedTexture: THREE.Texture | null = null;
+let sharedTextureSettled: Promise<void> | null = null;
+
+function terrainTexture(): THREE.Texture {
+  if (!sharedTexture) {
+    let settle!: () => void;
+    sharedTextureSettled = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    sharedTexture = new THREE.TextureLoader().load(
+      asset(TERRAIN.texture),
+      () => settle(),
+      undefined,
+      () => settle(), // a failed texture must not wedge the loading bar
+    );
+    sharedTexture.colorSpace = THREE.NoColorSpace; // r/g are data, not color
+  }
+  return sharedTexture;
+}
+
+/** Resolves once the shared terrain texture has settled (loaded or failed). */
+export function terrainTextureReady(): Promise<void> {
+  terrainTexture();
+  return sharedTextureSettled as Promise<void>;
+}
+
 export default class Terrain {
   mesh: THREE.LineSegments;
   private material: THREE.ShaderMaterial;
@@ -88,8 +119,7 @@ export default class Terrain {
     scene: THREE.Scene,
     options: { zOffset?: number; focusPosition?: Vec3 } = {},
   ) {
-    this.texture = new THREE.TextureLoader().load(asset(TERRAIN.texture));
-    this.texture.colorSpace = THREE.NoColorSpace; // r/g are data, not color
+    this.texture = terrainTexture();
     this.material = createTerrainMaterial(this.texture);
     if (options.focusPosition) {
       const f = options.focusPosition;
@@ -121,6 +151,6 @@ export default class Terrain {
   destroy(): void {
     this.geometry.dispose();
     this.material.dispose();
-    this.texture.dispose();
+    // this.texture is the module-level shared texture — not ours to dispose.
   }
 }

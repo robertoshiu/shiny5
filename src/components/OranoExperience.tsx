@@ -19,7 +19,6 @@ import { HomeBackdrop } from "./chrome/HomeBackdrop";
 import { DETAILS } from "@/content/details";
 
 const TOTAL = SLIDES.length; // 4
-const LOADER_MS = 2400; // drive the loader 0 → 1 over ~2.4s
 
 /**
  * Top-level interactive composite for the Orano "Innovation Slider".
@@ -62,40 +61,24 @@ export default function OranoExperience() {
     audioRef.current = audio;
   });
 
-  // ---- Engine hookup: observe slide changes (covers keyboard nav too) ----
+  // ---- Engine hookup: observe slide changes (covers keyboard nav too) and
+  //      mirror the engine's real asset-load progress into the hero landing.
+  //      Progress covers slide 0's critical set only; the other slides stream in
+  //      lazily once the slider is up, so returning to the hero later shows an
+  //      already-complete bar and an immediately-enabled CTA. ----
   const handleReady = useCallback((exp: Experience) => {
     expRef.current = exp;
     // phase is always "loading" at engine-ready time, so the hero landing
     // fully covers the canvas — skip the GPU draw until it's dismissed.
     exp.renderPaused = true;
+    exp.onProgress = setProgress;
+    setProgress(exp.progress); // in case anything settled before we hooked up
     exp.onChange = (i: number) => {
       setSlideIndex(i);
       setFocused(false);
       audioRef.current.play("transition");
     };
   }, []);
-
-  // ---- Loader: animate progress 0 → 1 once, then hand off to the slider.
-  //      On a later return to the hero, resources are already loaded, so jump
-  //      straight to ready (no second 2.4s wait before the CTA re-enables). ----
-  const loadedRef = useRef(false);
-  useEffect(() => {
-    if (phase !== "loading") return;
-    if (loadedRef.current) {
-      setProgress(1);
-      return;
-    }
-    const start = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / LOADER_MS);
-      setProgress(p);
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else loadedRef.current = true;
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [phase]);
 
   // ---- Pause GPU draw while the opaque hero landing covers the canvas ----
   useEffect(() => {
@@ -106,6 +89,8 @@ export default function OranoExperience() {
   const handleEnterExperience = useCallback(() => {
     setPhase("slider");
     setSoundOn(true);
+    // Now that the world is on screen, warm the neighbouring slides in the background.
+    expRef.current?.startIdlePrefetch();
     audioRef.current.setAmbient("ambientUnder");
     audioRef.current.play("woosh");
   }, []);
@@ -195,7 +180,7 @@ export default function OranoExperience() {
         lang={lang}
         onLangChange={setLang}
         onEnter={handleEnterExperience}
-        ready={progress >= 1}
+        progress={progress}
         visible={phase === "loading"}
       />
 

@@ -2,10 +2,18 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { WORLD, COLORS, type SlideConfig, type ModelConfig, type Vec3 } from "../../config";
 import { createRevealLineMaterial } from "../../materials/revealLineMaterial";
-import { loadObjLines } from "../../resources/objLines";
+import { isSharedGeometry, loadObjLines } from "../../resources/objLines";
 import { loadGlbEdges } from "../../resources/glbEdges";
+import type LoadTracker from "../../resources/LoadTracker";
 import { asset } from "@/lib/asset";
 import Terrain from "../Terrain";
+
+/**
+ * Rough download costs (bytes) used only to bias the loading bar so the big GLB
+ * dominates it. The GLB estimate is replaced by the real byte total as soon as
+ * the loader reports a computable length.
+ */
+const WEIGHT = { topographyObj: 80_000, equipmentGlb: 2_700_000 } as const;
 
 /** Largest distance from `origin` to any vertex — the model's reveal radius. */
 export function maxRevealRadius(geometry: THREE.BufferGeometry, origin: THREE.Vector3): number {
@@ -32,6 +40,13 @@ interface ModelEntry {
  * its models (uRevealDistance -> 0), inactive scenes stay hidden. Each scene owns
  * its own flowing terrain at the same row offset.
  *
+ * Construction is cheap (transforms + terrain only). The fetched content — the
+ * topography lines and the equipment GLB — is deferred to ensureLoaded(), which
+ * World calls for slide 0 at boot and for the rest on navigation / idle prefetch.
+ * Late-arriving models take the same visual path as boot-time ones: addModel /
+ * addGeometry call applyReveal(), which plays the reveal tween when the scene is
+ * already active.
+ *
  * Subclasses override build() for scene-specific content (validate AR screen,
  * investigate topography + drone rig). They must NOT use initialised class fields
  * (build() runs from this constructor before subclass field initialisers); declare
@@ -48,6 +63,10 @@ export default class BaseScene {
   protected entries: ModelEntry[] = [];
   protected spinning: { object: THREE.Object3D; axis: "x" | "y" | "z"; speed: number }[] = [];
   protected active = false;
+  /** Set by destroy(); async loads that land afterwards must drop their result. */
+  protected destroyed = false;
+
+  private loading: Promise<void> | null = null;
 
   constructor(scene: THREE.Scene, slide: SlideConfig) {
     this.scene = scene;
@@ -70,41 +89,83 @@ export default class BaseScene {
   }
 
   /**
-   * Build scene content. Called by World AFTER construction so that subclass
-   * field initialisers (which run after super() under useDefineForClassFields)
-   * have completed and won't clobber fields assigned here.
+   * Fetch + build this slide's content. Idempotent: the first call starts the
+   * work, later calls return the same promise. Never rejects — a failed asset is
+   * logged and skipped. `tracker` is supplied only for the slide-0 critical set
+   * that drives the hero landing progress bar; prefetched slides load silently.
+   *
+   * Called by World AFTER construction so that subclass field initialisers (which
+   * run after super() under useDefineForClassFields) have completed and won't
+   * clobber fields assigned in build().
    */
-  init(): void {
-    this.build();
+  ensureLoaded(tracker?: LoadTracker): Promise<void> {
+    if (!this.loading) this.loading = this.build(tracker);
+    return this.loading;
   }
 
   /** Build the slide: topography construction-line ground + the equipment (yellow). */
-  protected build(): void {
+  protected build(tracker?: LoadTracker): Promise<void> {
+    const jobs: Promise<void>[] = [];
+
     // Topography contour layers — the shared construction-line ground field.
     for (let i = 1; i <= 4; i++) {
-      this.addModel({ file: `topography-${i}`, color: COLORS.grey18, role: "env" }, this.container);
+      const task = tracker?.add(WEIGHT.topographyObj);
+      jobs.push(
+        this.addModel({ file: `topography-${i}`, color: COLORS.grey18, role: "env" }, this.container)
+          .catch((err: unknown) => console.error("[topography] load failed:", err))
+          .then(() => {
+            if (tracker && task !== undefined) tracker.complete(task);
+          }),
+      );
     }
 
     // The slide's semiconductor tool, as wireframe EDGE lines (yellow highlight).
     const eq = this.slide.equipment;
-    loadGlbEdges(asset(`/assets/models/equipment/${eq.file}.glb`), {
-      thresholdAngle: eq.thresholdAngle,
-      targetSize: eq.targetSize ?? 14,
-    })
-      .then((geo) => {
-        const lines = this.addGeometry(geo, COLORS.accent, [0, 0, 0], this.container);
-        if (eq.rotationY) lines.rotation.y = eq.rotationY;
+    const glbTask = tracker?.add(WEIGHT.equipmentGlb);
+    jobs.push(
+      loadGlbEdges(asset(`/assets/models/equipment/${eq.file}.glb`), {
+        thresholdAngle: eq.thresholdAngle,
+        targetSize: eq.targetSize ?? 14,
+        onProgress:
+          tracker && glbTask !== undefined
+            ? (loaded, total) => {
+                // Hold the last 10% back for Draco decode + edge extraction,
+                // which happen after the last byte lands.
+                const bytes = total > 0 ? Math.min(1, loaded / total) : 0;
+                tracker.set(glbTask, 0.9 * bytes, total);
+              }
+            : undefined,
       })
-      .catch((err) => console.error("[equipment] load failed:", err));
+        .then((geo) => {
+          if (this.destroyed) {
+            geo.dispose();
+            return;
+          }
+          const lines = this.addGeometry(geo, COLORS.accent, [0, 0, 0], this.container);
+          if (eq.rotationY) lines.rotation.y = eq.rotationY;
+        })
+        .catch((err: unknown) => console.error("[equipment] load failed:", err))
+        .then(() => {
+          if (tracker && glbTask !== undefined) tracker.complete(glbTask);
+        }),
+    );
+
+    return Promise.all(jobs).then(() => undefined);
   }
 
   /** Load one OBJ as LineSegments with a reveal material; wire reveal + spin. */
-  protected addModel(model: ModelConfig, parent?: THREE.Object3D): Promise<THREE.LineSegments> {
+  protected addModel(model: ModelConfig, parent?: THREE.Object3D): Promise<void> {
     const reveal = model.reveal ?? [0, 0, 0];
     const material = createRevealLineMaterial(model.color, reveal);
-    this.materials.push(material);
 
     return loadObjLines(asset(`/assets/models/${model.file}.obj`), material).then((lines) => {
+      if (this.destroyed) {
+        // Landed after teardown: the geometry is the shared module-level one,
+        // so only this scene's own material needs releasing.
+        material.dispose();
+        return;
+      }
+      this.materials.push(material);
       (parent ?? this.container).add(lines);
 
       const origin = new THREE.Vector3(reveal[0], reveal[1], reveal[2]);
@@ -116,7 +177,6 @@ export default class BaseScene {
       if (model.spin) {
         this.spinning.push({ object: lines, axis: model.spin.axis, speed: model.spin.speed });
       }
-      return lines;
     });
   }
 
@@ -167,9 +227,10 @@ export default class BaseScene {
   }
 
   destroy(): void {
+    this.destroyed = true;
     this.group.traverse((child) => {
       if (child instanceof THREE.LineSegments || child instanceof THREE.Mesh) {
-        child.geometry.dispose();
+        if (!isSharedGeometry(child.geometry)) child.geometry.dispose();
       }
     });
     for (const material of this.materials) material.dispose();

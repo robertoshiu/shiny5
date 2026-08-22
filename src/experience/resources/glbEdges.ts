@@ -21,6 +21,8 @@ export interface GlbEdgesOptions {
   targetSize?: number;
   /** recenter the merged geometry on the origin. */
   center?: boolean;
+  /** download progress for the .glb itself; `total` is 0 when not computable. */
+  onProgress?: (loaded: number, total: number) => void;
 }
 
 /**
@@ -34,11 +36,13 @@ export async function loadGlbEdges(
   url: string,
   opts: GlbEdgesOptions = {},
 ): Promise<THREE.BufferGeometry> {
-  const { thresholdAngle = 20, targetSize = 14, center = true } = opts;
+  const { thresholdAngle = 20, targetSize = 14, center = true, onProgress } = opts;
 
   const loader = new GLTFLoader();
   loader.setDRACOLoader(getDraco());
-  const gltf = await loader.loadAsync(url);
+  const gltf = await loader.loadAsync(url, (event) => {
+    onProgress?.(event.loaded, event.lengthComputable ? event.total : 0);
+  });
   gltf.scene.updateMatrixWorld(true);
 
   const positions: number[] = [];

@@ -55,8 +55,10 @@ export default class Navigation {
     renderer.post.setFocal(slide.rgbFocal, 3);
     renderer.post.playTransitionGlitch();
 
-    // Reveal the new scene, dim the others.
+    // Reveal the new scene, dim the others. A slide that hasn't been fetched yet
+    // loads now and reveals model-by-model as each asset lands.
     world.setActiveScene(clamped);
+    world.loadScene(clamped);
 
     this.experience.onChange?.(clamped);
   }

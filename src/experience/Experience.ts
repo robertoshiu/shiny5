@@ -5,6 +5,7 @@ import Camera from "./Camera";
 import Renderer from "./Renderer";
 import World from "./world/World";
 import Navigation from "./Navigation";
+import { isSharedGeometry } from "./resources/objLines";
 
 /**
  * Vanilla Three.js orchestrator (imperative, not react-three-fiber).
@@ -28,6 +29,12 @@ export default class Experience {
   /** Fired with the new slide index whenever the active slide changes. */
   onChange: ((index: number) => void) | null = null;
 
+  /** Real load progress (0..1) of the slide-0 critical assets. Monotonic. */
+  onProgress: ((progress: number) => void) | null = null;
+
+  /** Fired once when those critical assets have settled (loaded or failed). */
+  onLoaded: (() => void) | null = null;
+
   /** While true, tick still advances camera/world state but skips the GPU draw.
       Used while the opaque hero landing fully covers the canvas. */
   renderPaused = false;
@@ -48,6 +55,11 @@ export default class Experience {
     this.world = new World(this);
     this.navigation = new Navigation(this);
 
+    // Callers assign onProgress/onLoaded right after construction; loads are all
+    // async, so nothing can have been reported before this point.
+    this.world.tracker.onProgress = (p) => this.onProgress?.(p);
+    this.world.tracker.onDone = () => this.onLoaded?.();
+
     this.offResize = this.sizes.on("resize", () => this.resize());
     this.offTick = this.time.on("tick", () => this.update());
   }
@@ -55,6 +67,21 @@ export default class Experience {
   /** Active slide index (0..3). */
   get currentIndex(): number {
     return this.navigation.currentIndex;
+  }
+
+  /** Latest slide-0 critical-asset progress (0..1) — for readers that hook up late. */
+  get progress(): number {
+    return this.world.tracker.progress;
+  }
+
+  /** True once the slide-0 critical assets have settled. */
+  get loaded(): boolean {
+    return this.world.tracker.done;
+  }
+
+  /** Called when the hero landing is dismissed: warm the neighbouring slides. */
+  startIdlePrefetch(): void {
+    this.world.schedulePrefetch(this.navigation.currentIndex);
   }
 
   goTo(index: number): void {
@@ -108,10 +135,11 @@ export default class Experience {
     this.time.destroy();
     this.sizes.destroy();
 
-    // Drop any remaining GPU resources reachable from the scene.
+    // Drop any remaining GPU resources reachable from the scene. Module-level
+    // shared geometry (the topography layers) outlives the Experience.
     this.scene.traverse((child) => {
       const mesh = child as THREE.Mesh;
-      if (mesh.geometry) mesh.geometry.dispose();
+      if (mesh.geometry && !isSharedGeometry(mesh.geometry)) mesh.geometry.dispose();
       const material = (mesh as { material?: THREE.Material | THREE.Material[] }).material;
       if (Array.isArray(material)) material.forEach((m) => m.dispose());
       else if (material) material.dispose();

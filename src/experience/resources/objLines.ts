@@ -35,13 +35,43 @@ export function parseObjLines(text: string): THREE.BufferGeometry {
   return geometry;
 }
 
+/**
+ * Parsed-geometry cache. Every slide draws the same 4 topography layers, so the
+ * fetch + parse runs once per URL and all scenes share one immutable geometry
+ * (materials/uniforms stay per-scene). Shared geometries are tracked here so
+ * per-scene teardown never disposes a buffer another scene is still drawing.
+ */
+const geometryCache = new Map<string, Promise<THREE.BufferGeometry>>();
+const sharedGeometries = new WeakSet<THREE.BufferGeometry>();
+
+/** True for a geometry owned by the module cache — do not dispose it per-scene. */
+export function isSharedGeometry(geometry: THREE.BufferGeometry): boolean {
+  return sharedGeometries.has(geometry);
+}
+
+/** Fetch + parse an .obj once; later callers get the same shared geometry. */
+export function loadObjGeometry(url: string): Promise<THREE.BufferGeometry> {
+  let cached = geometryCache.get(url);
+  if (!cached) {
+    cached = fetch(url)
+      .then((response) => response.text())
+      .then((text) => {
+        const geometry = parseObjLines(text);
+        sharedGeometries.add(geometry);
+        return geometry;
+      });
+    // Drop a failed entry so a later scene can retry the fetch.
+    cached.catch(() => geometryCache.delete(url));
+    geometryCache.set(url, cached);
+  }
+  return cached;
+}
+
 /** Fetch an .obj and return a LineSegments built with the given material. */
 export async function loadObjLines(
   url: string,
   material: THREE.Material,
 ): Promise<THREE.LineSegments> {
-  const response = await fetch(url);
-  const text = await response.text();
-  const geometry = parseObjLines(text);
+  const geometry = await loadObjGeometry(url);
   return new THREE.LineSegments(geometry, material);
 }
