@@ -110,20 +110,6 @@ export function HeroLanding({
         transition: 'opacity 600ms ease',
       }}
     >
-      {/* Loader plate — MEDIA-PROMPTS §9.3: minimal HUD frame (corner ticks,
-          grid, progress track) as the base layer under the video. */}
-      <div
-        aria-hidden
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: `url(${asset('/assets/images/shared-loader-plate.webp')})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          pointerEvents: 'none',
-        }}
-      />
-
       {/* Opening ambience video — MEDIA-PROMPTS §2.4: looping background plate
           behind the particle field, opacity 0.22. */}
       <video
