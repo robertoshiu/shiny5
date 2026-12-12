@@ -9,6 +9,8 @@ export const UI = {
   ctaArchitecture: { zh: "看六層架構", en: "See the six-layer architecture" },
   presentMode: { zh: "簡報模式", en: "Presentation mode" },
   careers: { zh: "招募", en: "Careers" },
+  menu: { zh: "選單", en: "Menu" }, // 〔預設〕 mobile menu (user decision 2026-12-13)
+  menuClose: { zh: "關閉選單", en: "Close menu" }, // 〔預設〕
   mainNav: { zh: "主要導覽", en: "Main navigation" },
   langGroup: { zh: "語言", en: "Language" },
   viewByLayer: { zh: "依架構層", en: "By layer" },
