@@ -57,6 +57,9 @@ try {
           await enter.click();
           for (let i = 0; i < 7; i++) {
             const inspect = page.locator("[data-present-inspect]");
+            // The HUD hides after 3 s idle (spec §7.6): wake it with pointer activity before interacting.
+            await page.mouse.move(300 + i * 20, 300);
+            await page.mouse.move(500, 400 + i * 10);
             if (await inspect.count()) {
               await inspect.first().click();
               await page.waitForTimeout(1500);
@@ -84,3 +87,5 @@ if (bad.length) {
   process.exit(1);
 }
 console.log(`✓ crawl ${base || "(no basePath)"}: ${requests} requests, all 200`);
+// The static server's keep-alive sockets would otherwise keep the process alive after success.
+process.exit(0);
