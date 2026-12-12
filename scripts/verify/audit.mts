@@ -128,13 +128,14 @@ try {
 
       for (const [state, isDeck] of states) await run(state, isDeck);
       if (deck) {
-        const enter = page.locator("[data-present-enter]:not([disabled])");
-        // Skip only when the button is genuinely absent / disabled; anything after it was found is a violation.
-        const found = await enter.waitFor({ timeout: 15000 }).then(() => true, () => false);
-        if (!found) {
-          console.log(`[skip] present HUD @${width} (no enabled [data-present-enter]; expected until T23)`);
+        const enter = page.locator("[data-present-enter]");
+        // Skip only when the button does not exist at all; once it exists, failing to enable or click is a violation.
+        const exists = await enter.waitFor({ state: "attached", timeout: 3000 }).then(() => true, () => false);
+        if (!exists) {
+          console.log(`[skip] present HUD @${width} (no [data-present-enter]; expected until T23)`);
         } else {
           try {
+            await page.locator("[data-present-enter]:not([disabled])").waitFor({ timeout: 15000 });
             await enter.click();
             await page.waitForTimeout(1500);
             await run("hud", true);

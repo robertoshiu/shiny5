@@ -46,12 +46,14 @@ try {
       const loaded = await page.goto(`${ORIGIN}${base}${route}`, { waitUntil: "networkidle" }).then(() => true, (e: Error) => { bad.push(`LOAD ${route}: ${e.message.split("\n")[0]}`); return false; });
       if (!loaded) { await page.close(); continue; }
       if (route === "/present/") {
-        const enter = page.locator("[data-present-enter]:not([disabled])");
-        // Skip only when the enter button is genuinely absent / disabled; any later error is a failure.
-        const found = await enter.waitFor({ timeout: 15000 }).then(() => true, () => false);
-        if (!found) {
-          console.log(`[skip] present walk-through (no enabled [data-present-enter]; expected until T23)`);
+        const enter = page.locator("[data-present-enter]");
+        // Skip only when the enter button does not exist at all; once it exists, failing to enable is a failure.
+        const exists = await enter.waitFor({ state: "attached", timeout: 3000 }).then(() => true, () => false);
+        if (!exists) {
+          console.log(`[skip] present walk-through (no [data-present-enter]; expected until T23)`);
         } else {
+          await page.locator("[data-present-enter]:not([disabled])").waitFor({ timeout: 15000 })
+            .catch(() => { throw new Error("[data-present-enter] never became enabled"); });
           await enter.click();
           for (let i = 0; i < 7; i++) {
             const inspect = page.locator("[data-present-inspect]");
