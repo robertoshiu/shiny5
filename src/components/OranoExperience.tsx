@@ -3,23 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Experience from "@/experience/Experience";
 import ExperienceCanvas from "./ExperienceCanvas";
-import { setLang as storeLang, useLang } from "@/lib/lang";
+import { useLang } from "@/lib/lang";
 import { SCENES, type ExperienceOptions } from "@/experience/config";
 import { HeroLanding } from "./chrome/HeroLanding";
 import { Header } from "./chrome/Header";
 import { Counter } from "./chrome/Counter";
-import { GlitchTitle } from "./chrome/GlitchTitle";
-import { Description } from "./chrome/Description";
+import { SlideFace } from "./chrome/SlideFace";
 import { EnterButton } from "./chrome/EnterButton";
 import { NavArrows } from "./chrome/NavArrows";
 import { Footer } from "./chrome/Footer";
-import { CircularMenu } from "./chrome/CircularMenu";
+import { DeckIndex } from "./chrome/DeckIndex";
+import { useIdle } from "./chrome/useIdle";
 import { useAudio } from "./chrome/audio/useAudio";
 import { InspectPanel } from "./chrome/InspectPanel";
 import { HomeBackdrop } from "./chrome/HomeBackdrop";
 import { DETAILS } from "@/content/details";
-import { SECTIONS, deckKicker } from "@/content/sections";
-import { UI } from "@/content/site";
+import { SECTIONS } from "@/content/sections";
 
 const DECK_OPTIONS: ExperienceOptions = {
   scenes: SECTIONS.map((s) => SCENES[s.deckModel]),
@@ -39,13 +38,13 @@ const TOTAL = SECTIONS.length;
  *
  *   phase: 'loading' → (HeroLanding CTA click) → 'slider'
  *   slideIndex: 0..N   (mirrors engine.currentIndex, synced through onChange)
- *   menuOpen:   circular "Live the experiences" menu
- *   soundOn:    audio starts muted; footer waveform toggles it
+ *   menuOpen:   full-screen slide index overlay
+ *   soundOn:    audio starts muted (spec §7.6); footer waveform toggles it
  *   focused:    INSPECT/BACK camera-swing toggle
- *   lang:       "中" | "EN" — single source of truth for UI language
  *
- * Stacking: canvas z-0 · slide HUD z-10 · circular menu z-40 ·
- *           header + footer z-50 (kept above the menu scrim) · hero landing z-50.
+ * Stacking: canvas z-0 · slide HUD z-10 · header + footer z-20 ·
+ *           inspect panel + index overlay z-40 (above the HUD, so their close
+ *           controls are never covered) · hero landing z-50.
  */
 export default function OranoExperience() {
   const expRef = useRef<Experience | null>(null);
@@ -54,9 +53,13 @@ export default function OranoExperience() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [progress, setProgress] = useState(0);
-  const lang: "中" | "EN" = useLang() === "en" ? "EN" : "中";
-  const setLang = useCallback((l: "中" | "EN") => storeLang(l === "EN" ? "en" : "zh"), []);
+  // InspectPanel (T21) still takes the legacy "中" | "EN" prop.
+  const panelLang: "中" | "EN" = useLang() === "en" ? "EN" : "中";
   const [focused, setFocused] = useState(false);
+  const focusedRef = useRef(false);
+  const menuOpenRef = useRef(false);
+  const escapeRef = useRef<() => void>(() => {});
+  const idle = useIdle(3000) && phase === "slider" && !menuOpen;
 
   // Audio manager — keep a fresh ref so engine/event callbacks always read the
   // latest (mute-aware) `play`, not a stale closure captured at construction.
@@ -83,6 +86,7 @@ export default function OranoExperience() {
       setFocused(false);
       audioRef.current.play("transition");
     };
+    exp.onEscape = () => escapeRef.current();
   }, []);
 
   // ---- Pause GPU draw while the opaque hero landing covers the canvas ----
@@ -93,7 +97,6 @@ export default function OranoExperience() {
   // ---- HeroLanding CTA: enter experience on user gesture, start audio ----
   const handleEnterExperience = useCallback(() => {
     setPhase("slider");
-    setSoundOn(true);
     // Now that the world is on screen, warm the neighbouring slides in the background.
     expRef.current?.startIdlePrefetch();
     audioRef.current.setAmbient("ambientUnder");
@@ -166,11 +169,23 @@ export default function OranoExperience() {
 
   const toggleSound = useCallback(() => setSoundOn((on) => !on), []);
 
+  // Esc (engine only forwards it while the panel or the index is open): index first, then inspect.
+  useEffect(() => {
+    focusedRef.current = focused;
+    menuOpenRef.current = menuOpen;
+    escapeRef.current = () => {
+      if (menuOpenRef.current) closeMenu();
+      else if (focusedRef.current) handleToggleFocus();
+    };
+  }, [focused, menuOpen, closeMenu, handleToggleFocus]);
+
   const section = SECTIONS[slideIndex];
   const detail = DETAILS[section.id];
 
+  const hudClass = `transition-[opacity,visibility] duration-200 ${idle ? "invisible opacity-0" : "opacity-100"}`;
+
   return (
-    <>
+    <div className={idle ? "cursor-none" : undefined}>
       {/* WebGL world — fixed inset-0 z-0, behind everything */}
       <ExperienceCanvas options={DECK_OPTIONS} onReady={handleReady} />
 
@@ -190,53 +205,44 @@ export default function OranoExperience() {
 
       {phase === "slider" && (
         <>
-          {/* ---- Per-slide HUD (z-10) — hidden while the menu is open ---- */}
+          {/* ---- Per-slide HUD (z-10) — hidden while the index is open ---- */}
           {!menuOpen && (
-            <div className="fixed inset-0 z-10 pointer-events-none">
-              {!focused && <Counter current={slideIndex} total={TOTAL} />}
+            <div className="pointer-events-none fixed inset-0 z-10">
+              <div className={hudClass}>{!focused && <Counter current={slideIndex} total={TOTAL} />}</div>
 
-              {/* Right-column block: title + description + ENTER.
-                  Mobile: lower-left. Desktop (md+): ~55% / top 296px. */}
-              <div
-                className="
-                  fixed pointer-events-none
-                  left-6 bottom-[200px] w-[calc(100vw-48px)]
-                  md:left-[55%] md:top-[296px] md:bottom-auto md:w-[400px]
-                "
-              >
-                {/* Title + description fade out when focused so swung-in model is unobstructed */}
-                <div
-                  style={{
-                    opacity: focused ? 0 : 1,
-                    transition: "opacity 400ms ease",
-                    pointerEvents: focused ? "none" : undefined,
-                  }}
-                >
-                  {/* key forces remount → the glitch reveal replays per slide */}
-                  <GlitchTitle key={slideIndex} title={section.kicker} />
-                  <Description
-                    text={lang === "中" ? section.title.zh : section.title.en || section.title.zh}
-                    kicker={deckKicker(section)}
-                  />
-                </div>
-
-                <div className="pointer-events-auto">
-                  <EnterButton
-                    focused={focused}
-                    onToggle={handleToggleFocus}
-                    onHover={() => audioRef.current.play("pushButton")}
-                    lang={lang}
-                  />
+              {/* Slide face + INSPECT. Mobile: bottom, above the nav row. Desktop: top-right. */}
+              <div className="pointer-events-none fixed bottom-24 left-6 right-6 z-10 md:bottom-auto md:left-auto md:right-12 md:top-28 md:w-[440px]">
+                <div className={hudClass}>
+                  {/* Face fades out when focused so the swung-in model is unobstructed */}
+                  <div
+                    style={{
+                      opacity: focused ? 0 : 1,
+                      transition: "opacity 400ms ease",
+                      pointerEvents: focused ? "none" : "auto",
+                    }}
+                  >
+                    {/* key replays the fade-in per slide */}
+                    <SlideFace key={slideIndex} section={section} />
+                  </div>
+                  {detail && (
+                    <EnterButton
+                      focused={focused}
+                      onToggle={handleToggleFocus}
+                      onHover={() => audioRef.current.play("pushButton")}
+                    />
+                  )}
                 </div>
               </div>
 
               {!focused && (
-                <NavArrows
-                  onPrev={handlePrev}
-                  onNext={handleNext}
-                  showPrev={slideIndex > 0}
-                  showNext={slideIndex < TOTAL - 1}
-                />
+                <div className={hudClass}>
+                  <NavArrows
+                    onPrev={handlePrev}
+                    onNext={handleNext}
+                    showPrev={slideIndex > 0}
+                    showNext={slideIndex < TOTAL - 1}
+                  />
+                </div>
               )}
             </div>
           )}
@@ -248,38 +254,27 @@ export default function OranoExperience() {
           {focused && detail && (
             <InspectPanel
               detail={detail}
-              lang={lang}
+              lang={panelLang}
               onClose={handleToggleFocus}
             />
           )}
 
-          {/* ---- Circular "Live the experiences" menu (z-40) ---- */}
-          {menuOpen && (
-            <CircularMenu onSelect={handleSelectSlide} onClose={closeMenu} />
-          )}
+          {/* ---- Slide index overlay (z-40) ---- */}
+          {menuOpen && <DeckIndex onSelect={handleSelectSlide} onClose={closeMenu} />}
 
-          {/* ---- Header + Footer (z-50) — always above the menu scrim ---- */}
-          <div className="relative z-50">
-            <Header
-              menuOpen={menuOpen}
-              onOpenMenu={openMenu}
-              onCloseMenu={closeMenu}
-              headerLabel={lang === "中" ? UI.presentTagline.zh : UI.presentTagline.en}
-              menuLabel={lang === "中" ? UI.presentMenuLabel.zh : UI.presentMenuLabel.en}
-              hideLabel={focused}
-            />
-          </div>
-          <div className="relative z-50">
-            <Footer
-              soundOn={soundOn}
-              onSoundToggle={toggleSound}
-              lang={lang}
-              onLangChange={setLang}
-              onReturnHome={handleReturnHome}
-            />
-          </div>
+          {/* ---- Header + Footer (z-20) — below the panel / index so their close controls stay reachable ---- */}
+          {!menuOpen && (
+            <div className={hudClass}>
+              <Header onOpenMenu={openMenu} hidden={focused} />
+              <Footer
+                soundOn={soundOn}
+                onSoundToggle={toggleSound}
+                onReturnHome={handleReturnHome}
+              />
+            </div>
+          )}
         </>
       )}
-    </>
+    </div>
   );
 }
