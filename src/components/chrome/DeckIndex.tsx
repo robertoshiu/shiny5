@@ -46,7 +46,7 @@ export function DeckIndex({ onSelect, onClose }: DeckIndexProps) {
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close index (Escape)"
+        aria-label={t(UI.closeIndex)}
         className="fixed right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-line-strong text-text hover:border-gold md:right-12 md:top-8"
       >
         ×

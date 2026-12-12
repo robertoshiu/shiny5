@@ -27,4 +27,6 @@ export const UI = {
   fabName: { zh: "貴廠名稱", en: "Your fab name" },
   presentTagline: { zh: "把設備數據，鍛造成可決策的智能", en: "Forging equipment data into decision-grade intelligence" },
   presentMenuLabel: { zh: "探索六層全棧", en: "Explore the stack" },
+  closeIndex: { zh: "關閉索引（Esc）", en: "Close index (Escape)" },
+  closeInspect: { zh: "關閉詳情面板（Esc）", en: "Close inspect panel (Escape)" },
 } as const satisfies Record<string, I18n>;

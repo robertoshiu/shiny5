@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
-import { useLang } from "@/lib/lang";
+import { useLang, useT } from "@/lib/lang";
 import type { SlideDetail, DetailBlock, I18n } from "@/content/detailTypes";
+import { UI } from "@/content/site";
 import { asset } from "@/lib/asset";
 import { usePrefersReducedMotion } from "@/lib/motion";
 import { ArchitectureDiagram } from "@/components/architecture/ArchitectureDiagram";
@@ -175,6 +176,7 @@ function BlockRenderer({ block, lang }: { block: DetailBlock; lang: Lang }) {
 
 export function InspectPanel({ detail, onClose }: Props) {
   const lang: Lang = useLang() === "en" ? "EN" : "中";
+  const t = useT();
   // First section open by default; others collapsed
   const [openSections, setOpenSections] = useState<Set<number>>(() => new Set([0]));
 
@@ -204,7 +206,7 @@ export function InspectPanel({ detail, onClose }: Props) {
         </div>
         <button
           onClick={onClose}
-          aria-label="Close inspect panel (Escape)"
+          aria-label={t(UI.closeInspect)}
           className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded border border-line-strong text-text hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
           ×

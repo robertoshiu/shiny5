@@ -179,6 +179,35 @@ try {
       await ret.click();
       await page.waitForURL(`${ORIGIN}/`, { timeout: 10000 });
     }));
+
+  await check("§7.6 deck close buttons: aria-label follows the language toggle", () =>
+    withContext(browser, desktop, async (page) => {
+      const { UI } = await import("../../src/content/site.ts");
+      await page.goto(`${ORIGIN}/present/`);
+      await enterDeck(page);
+      // The HUD may be idle-hidden and the index hides it: click the toggle through the DOM, not the pointer.
+      const setLang = async (lang: "zh" | "en") => {
+        await page.evaluate((l) => document.querySelector<HTMLButtonElement>(`button[data-lang='${l}']`)?.click(), lang);
+        await page.waitForFunction((l) => document.documentElement.lang === l, lang, { timeout: 2000 });
+      };
+      const label = (sel: string) => page.locator(`${sel} button[aria-label]`).first().getAttribute("aria-label");
+      await page.mouse.move(300, 300);
+      await page.locator("[data-present-index-trigger]").click();
+      await page.locator("[data-present-index]").waitFor();
+      eq("index close label zh", await label("[data-present-index]"), UI.closeIndex.zh);
+      await setLang("en");
+      eq("index close label en", await label("[data-present-index]"), UI.closeIndex.en);
+      await page.keyboard.press("Escape");
+      await page.locator("[data-present-index]").waitFor({ state: "detached" });
+      await setLang("zh");
+      await page.mouse.move(500, 400);
+      await page.locator("[data-present-inspect]").first().click();
+      const panel = page.locator("button[aria-label]", { hasText: "×" });
+      await panel.first().waitFor();
+      eq("inspect close label zh", await panel.first().getAttribute("aria-label"), UI.closeInspect.zh);
+      await setLang("en");
+      eq("inspect close label en", await panel.first().getAttribute("aria-label"), UI.closeInspect.en);
+    }));
 } finally {
   await browser.close();
   server.close();
