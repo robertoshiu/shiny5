@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Experience from "@/experience/Experience";
 import ExperienceCanvas from "./ExperienceCanvas";
+import { setLang as storeLang, useLang } from "@/lib/lang";
 import { SLIDES, HEADER_LABEL, HEADER_LABEL_EN, MENU_LABEL, MENU_LABEL_EN } from "@/experience/config";
 import { HeroLanding } from "./chrome/HeroLanding";
 import { Header } from "./chrome/Header";
@@ -46,13 +47,9 @@ export default function OranoExperience() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [lang, setLang] = useState<"中" | "EN">("中");
+  const lang: "中" | "EN" = useLang() === "en" ? "EN" : "中";
+  const setLang = useCallback((l: "中" | "EN") => storeLang(l === "EN" ? "en" : "zh"), []);
   const [focused, setFocused] = useState(false);
-
-  // Keep the document's declared language in sync with the UI language toggle.
-  useEffect(() => {
-    document.documentElement.lang = lang === "中" ? "zh-Hant" : "en";
-  }, [lang]);
 
   // Audio manager — keep a fresh ref so engine/event callbacks always read the
   // latest (mute-aware) `play`, not a stale closure captured at construction.

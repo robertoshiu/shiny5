@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Design-system and content checks
+        run: npm run check
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
@@ -37,6 +40,9 @@ jobs:
           # Project-page base path, derived from the repo name (e.g. "/shiny5").
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
         run: npm run build
+
+      - name: Generated files are committed (theme.css, font subsets)
+        run: git diff --exit-code -- src/app/theme.css src/fonts/generated
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -1,55 +1,37 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { HtmlLangSync } from "@/lib/lang";
+import { SITE_URL } from "@/lib/metadata";
 import "./globals.css";
 
-// Blender Pro — technical display face used across the HUD and big titles.
-const blenderPro = localFont({
-  variable: "--font-blender",
+// Self-hosted CJK subset (spec §4.2.1). Both weights preloaded (user decision 2026-12-12).
+const notoSansTC = localFont({
+  variable: "--font-noto-tc",
   display: "swap",
+  preload: true,
+  adjustFontFallback: false,
   src: [
-    { path: "../fonts/BlenderPro-Thin.woff2", weight: "100", style: "normal" },
-    { path: "../fonts/BlenderPro-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/generated/NotoSansTC-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/generated/NotoSansTC-700.woff2", weight: "700", style: "normal" },
   ],
 });
-
-// Nunito Sans — body copy.
-const nunitoSans = localFont({
-  variable: "--font-nunito",
-  display: "swap",
-  src: [
-    { path: "../fonts/NunitoSans-ExtraLight.woff2", weight: "200", style: "normal" },
-    { path: "../fonts/NunitoSans-Light.woff2", weight: "300", style: "normal" },
-  ],
-});
+// next/font/google downloads at build time and self-hosts; no runtime CDN.
+const plexSans = IBM_Plex_Sans({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-plex-sans", display: "swap" });
+const plexMono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://robertoshiu.github.io/shiny5"),
-  title: "顯藝科技 ShinyLogic — 智能晶圓廠 IT/OT 全棧建置",
-  description:
-    "顯藝科技 ShinyLogic — 為晶圓廠交付並承擔 IT/OT+AI 全棧的建置、整合與維運責任。完整六層技術堆疊，從設備數據到 AI 決策閉環，100% 歸檔回您。",
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "顯藝科技 ShinyLogic — 智能晶圓廠 IT/OT 全棧建置",
-    description:
-      "顯藝科技 ShinyLogic — 為晶圓廠交付並承擔 IT/OT+AI 全棧的建置、整合與維運責任。完整六層技術堆疊，從設備數據到 AI 決策閉環，100% 歸檔回您。",
-    url: "/",
-    siteName: "顯藝科技 ShinyLogic",
-    locale: "zh_TW",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
+  metadataBase: new URL(SITE_URL),
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-Hant" className={`${blenderPro.variable} ${nunitoSans.variable}`}>
-      <body>{children}</body>
+    <html lang="zh-Hant" className={`${notoSansTC.variable} ${plexSans.variable} ${plexMono.variable}`}>
+      <body>
+        <HtmlLangSync />
+        {children}
+      </body>
     </html>
   );
 }

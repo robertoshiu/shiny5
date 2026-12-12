@@ -1,39 +1,14 @@
 @import "tailwindcss";
+@import "./theme.css";
 
-/* ----------------------------------------------------------------------------
-   Orano "Innovation Slider" clone — design tokens (from app.css reverse-eng)
----------------------------------------------------------------------------- */
-:root {
-  --bg: #05070f;            /* renderer clear color / page background */
-  --accent: #ffe600;        /* Orano yellow */
-  --accent-rgb: 255 230 0;
-  --white: #ffffff;
-  --text-muted: #cfcfcf;
-  --text-dim: #8e8e8e;
-  --glitch-red: #ff0000;
-  --glitch-green: #0aff15;
-  --scrim: rgba(5, 7, 15, 0.65);
-}
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-accent: var(--accent);
-  --color-white: var(--white);
-  --color-muted: var(--text-muted);
-  --color-dim: var(--text-dim);
-  --font-display: var(--font-blender), "Arial Narrow", sans-serif;
-  --font-body: var(--font-nunito), system-ui, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-}
-
+/* Base (DESIGN.md §2–§6). All tokens come from theme.css, generated from src/theme.ts. */
 html,
 body {
-  height: 100%;
   margin: 0;
-  background: var(--bg);
-  color: var(--white);
-  font-family: var(--font-body);
-  overflow: hidden;            /* full-screen experience, no page scroll */
-  overscroll-behavior: none;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -41,20 +16,26 @@ body {
   box-sizing: border-box;
 }
 
-/* High-contrast keyboard focus ring (a11y) */
 :focus-visible {
-  outline: 2px solid #ffe600;
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
 
-/* Blender Pro is a wide technical display face; emulate its tracking defaults */
-.font-display {
-  font-family: var(--font-display);
-  text-transform: uppercase;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
-/* Hide native scrollbars inside any internal scrollers */
-::-webkit-scrollbar {
+/* /present only: full-screen deck, no page scroll (spec §7.2). Everything else scrolls. */
+html:has(.present-root),
+html:has(.present-root) body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.present-root ::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
@@ -118,25 +99,3 @@ body {
 }
 
 /* === end chrome === */
-
-/* ─── Hero fonts (ported from shiny4) ────────────────────────────────────── */
-/* Sourced from src/fonts/ (not public/) via relative url() so webpack resolves
-   them through the asset pipeline and applies the GitHub Pages basePath —
-   an absolute `/fonts/...` path bypasses that and 404s under /shiny5.
-   "Nunito Sans" (a distinct family from the next/font --font-nunito used
-   elsewhere) had no usages anywhere in src/, so its @font-face was removed. */
-@font-face {
-  font-family: "Fraunces";
-  src: url(../fonts/fraunces-latin.woff2) format('woff2');
-  font-display: swap;
-  font-weight: 100 900;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "Spline Sans Mono";
-  src: url(../fonts/spline-sans-mono-latin.woff2) format('woff2');
-  font-display: swap;
-  font-weight: 100 900;
-  font-style: normal;
-}
