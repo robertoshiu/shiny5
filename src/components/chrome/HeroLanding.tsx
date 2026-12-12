@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HeroParticles } from '@/components/hero/HeroParticles';
 import { asset } from '@/lib/asset';
 import { useLang } from '@/lib/lang';
+import { usePrefersReducedMotion } from '@/lib/motion';
 import { HERO } from '@/content/hero';
 import { buttonClass } from '@/components/ui/Button';
 import { HeadlineText } from '@/components/ui/HeadlineText';
@@ -36,6 +37,7 @@ export function HeroLanding({
   const ready = progress >= 1;
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const reduced = usePrefersReducedMotion();
 
   // Smoothed, strictly non-decreasing mirror of `progress`: the engine reports in
   // byte-sized jumps, the bar eases toward each new target and stops when it lands.
@@ -74,15 +76,19 @@ export function HeroLanding({
   }, []);
 
   // Play while the hero is visible, pause when it's hidden behind the slider.
+  // Never an autoplay attribute in the static HTML; under reduced motion it stays
+  // paused on the poster/first frame (DESIGN §6). `reduced` still holds the server
+  // snapshot during hydration, so ask the browser directly as well.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (visible) {
+    const noMotion = reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (visible && !noMotion) {
       video.play().catch(() => {});
     } else {
       video.pause();
     }
-  }, [visible]);
+  }, [visible, reduced]);
 
   return (
     <div
