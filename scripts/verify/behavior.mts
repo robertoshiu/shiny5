@@ -80,6 +80,7 @@ try {
         els.map((e) => { const cs = getComputedStyle(e); return { id: e.getAttribute("data-reveal"), t: cs.transform, o: cs.opacity }; })
           .filter((s) => s.t !== "none" || s.o !== "1"));
       eq("[data-reveal] elements not at transform:none / opacity:1", unsettled, []);
+      eq("delivery replication video is paused", await page.$eval("[data-section=delivery] video", (v) => (v as HTMLVideoElement).paused), true);
     }));
 
   await check("§10.9 keyboard: architecture layers, view toggle and modules", () =>
