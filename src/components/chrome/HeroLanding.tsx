@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { HeroParticles } from '@/components/hero/HeroParticles';
 import { asset } from '@/lib/asset';
-import { useLang, useT } from '@/lib/lang';
+import { useLang } from '@/lib/lang';
 import { HERO } from '@/content/hero';
 import { buttonClass } from '@/components/ui/Button';
+import { HeadlineText } from '@/components/ui/HeadlineText';
 import { LangToggle } from '@/components/site/LangToggle';
 
 interface HeroLandingProps {
@@ -32,7 +33,6 @@ export function HeroLanding({
   visible = true,
 }: HeroLandingProps) {
   const isZh = useLang() === 'zh';
-  const t = useT();
   const ready = progress >= 1;
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -124,7 +124,7 @@ export function HeroLanding({
             INTELLIGENT WAFER FAB // SYSTEMS INTEGRATOR
           </p>
 
-          <h1 className="mb-8 text-balance text-display-m text-text md:text-display">{t(HERO.headline)}</h1>
+          <h1 className="mb-8 text-balance text-display-m text-text md:text-display"><HeadlineText s={HERO.headline} /></h1>
 
           {/* Bar + CTA share a column so the track is exactly the button's width.
               The block keeps its space after loading and only fades, so the CTA

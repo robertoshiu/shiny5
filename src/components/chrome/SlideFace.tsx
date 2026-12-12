@@ -1,5 +1,6 @@
 "use client";
 
+import { HeadlineText } from "@/components/ui/HeadlineText";
 import { StatGrid } from "@/components/ui/StatGrid";
 import { PhaseTimeline } from "@/components/site/delivery/PhaseTimeline";
 import { ARCHITECTURE_SUMMARY } from "@/content/architecture";
@@ -16,7 +17,7 @@ export function SlideFace({ section }: { section: Section }) {
   const body = (() => {
     switch (section.id) {
       case "hero":
-        return (<><p className="text-h3-m md:text-h3 text-text">{t(HERO.headline)}</p><div className="mt-6"><StatGrid ids={STAT_GROUPS.hero} /></div></>);
+        return (<><p className="text-h3-m md:text-h3 text-text"><HeadlineText s={HERO.headline} /></p><div className="mt-6"><StatGrid ids={STAT_GROUPS.hero} /></div></>);
       case "architecture":
         return <p className="text-body-m md:text-body text-text-2">{t(ARCHITECTURE_SUMMARY)}</p>;
       case "process":
