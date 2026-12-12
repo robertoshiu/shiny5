@@ -13,7 +13,8 @@ const HTML_LANG: Record<Lang, string> = { zh: "zh-Hant", en: "en" };
 let memoryLang: Lang | null = null;
 
 function subscribe(onChange: () => void): () => void {
-  const onStorage = () => {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== null && e.key !== STORAGE_KEY) return;
     memoryLang = null; // another tab changed it: re-read from storage
     onChange();
   };
