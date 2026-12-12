@@ -9,16 +9,24 @@ const STORAGE_KEY = "shiny5.lang";
 const CHANGE_EVENT = "shiny5:lang";
 const HTML_LANG: Record<Lang, string> = { zh: "zh-Hant", en: "en" };
 
+/** In-memory choice so switching still works when localStorage is unavailable. */
+let memoryLang: Lang | null = null;
+
 function subscribe(onChange: () => void): () => void {
-  window.addEventListener("storage", onChange);
+  const onStorage = () => {
+    memoryLang = null; // another tab changed it: re-read from storage
+    onChange();
+  };
+  window.addEventListener("storage", onStorage);
   window.addEventListener(CHANGE_EVENT, onChange);
   return () => {
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener("storage", onStorage);
     window.removeEventListener(CHANGE_EVENT, onChange);
   };
 }
 
 function readLang(): Lang {
+  if (memoryLang) return memoryLang;
   try {
     return window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "zh";
   } catch {
@@ -31,6 +39,7 @@ const serverLang = (): Lang => "zh";
 
 /** Persist the choice across routes and update <html lang> immediately (spec §10.13). */
 export function setLang(lang: Lang): void {
+  memoryLang = lang;
   try {
     window.localStorage.setItem(STORAGE_KEY, lang);
   } catch {
