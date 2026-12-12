@@ -12,7 +12,6 @@ interface EnterButtonProps {
 export function EnterButton({ focused, onToggle, onHover }: EnterButtonProps) {
   const zh = useLang() === "zh";
   const label = focused ? (zh ? "返回" : "BACK") : zh ? "近觀" : "INSPECT";
-  const ariaLabel = focused ? "Return from inspect" : "Inspect model";
 
   return (
     <button
@@ -20,7 +19,6 @@ export function EnterButton({ focused, onToggle, onHover }: EnterButtonProps) {
       data-present-inspect
       onClick={onToggle}
       onMouseEnter={onHover}
-      aria-label={ariaLabel}
       className={buttonClass("primary", "pointer-events-auto mt-4 cursor-pointer")}
     >
       {label}

@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-export function useIdle(ms = 3000): boolean {
+/** `active` false → never idle; flipping it to true (re)starts the timer. */
+export function useIdle(ms = 3000, active = true): boolean {
   const [idle, setIdle] = useState(false);
   useEffect(() => {
+    if (!active) return;
     let timer = window.setTimeout(() => setIdle(true), ms);
     const wake = () => {
       setIdle(false);
@@ -16,7 +18,8 @@ export function useIdle(ms = 3000): boolean {
     return () => {
       window.clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, wake));
+      setIdle(false);
     };
-  }, [ms]);
+  }, [ms, active]);
   return idle;
 }

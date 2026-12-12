@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Experience from "@/experience/Experience";
 import ExperienceCanvas from "./ExperienceCanvas";
-import { useLang } from "@/lib/lang";
 import { SCENES, type ExperienceOptions } from "@/experience/config";
 import { HeroLanding } from "./chrome/HeroLanding";
 import { Header } from "./chrome/Header";
@@ -53,13 +52,11 @@ export default function OranoExperience() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [progress, setProgress] = useState(0);
-  // InspectPanel (T21) still takes the legacy "中" | "EN" prop.
-  const panelLang: "中" | "EN" = useLang() === "en" ? "EN" : "中";
   const [focused, setFocused] = useState(false);
   const focusedRef = useRef(false);
   const menuOpenRef = useRef(false);
   const escapeRef = useRef<() => void>(() => {});
-  const idle = useIdle(3000) && phase === "slider" && !menuOpen;
+  const idle = useIdle(3000, phase === "slider") && !menuOpen;
 
   // Audio manager — keep a fresh ref so engine/event callbacks always read the
   // latest (mute-aware) `play`, not a stale closure captured at construction.
@@ -179,6 +176,15 @@ export default function OranoExperience() {
     };
   }, [focused, menuOpen, closeMenu, handleToggleFocus]);
 
+  // Return focus to the index trigger once the index closes.
+  const wasMenuOpen = useRef(false);
+  useEffect(() => {
+    if (wasMenuOpen.current && !menuOpen) {
+      document.querySelector<HTMLElement>("[data-present-index-trigger]")?.focus();
+    }
+    wasMenuOpen.current = menuOpen;
+  }, [menuOpen]);
+
   const section = SECTIONS[slideIndex];
   const detail = DETAILS[section.id];
 
@@ -217,19 +223,23 @@ export default function OranoExperience() {
                   <div
                     style={{
                       opacity: focused ? 0 : 1,
-                      transition: "opacity 400ms ease",
+                      visibility: focused ? "hidden" : "visible",
+                      transition: "opacity 400ms ease, visibility 400ms",
                       pointerEvents: focused ? "none" : "auto",
                     }}
                   >
-                    {/* key replays the fade-in per slide */}
+                    {/* key remounts the face for each slide */}
                     <SlideFace key={slideIndex} section={section} />
                   </div>
                   {detail && (
-                    <EnterButton
-                      focused={focused}
-                      onToggle={handleToggleFocus}
-                      onHover={() => audioRef.current.play("pushButton")}
-                    />
+                    // Below lg the open inspect panel covers this button; the panel's × / Esc close it.
+                    <div className={focused ? "max-lg:hidden" : undefined}>
+                      <EnterButton
+                        focused={focused}
+                        onToggle={handleToggleFocus}
+                        onHover={() => audioRef.current.play("pushButton")}
+                      />
+                    </div>
                   )}
                 </div>
               </div>
@@ -254,7 +264,6 @@ export default function OranoExperience() {
           {focused && detail && (
             <InspectPanel
               detail={detail}
-              lang={panelLang}
               onClose={handleToggleFocus}
             />
           )}
@@ -263,16 +272,15 @@ export default function OranoExperience() {
           {menuOpen && <DeckIndex onSelect={handleSelectSlide} onClose={closeMenu} />}
 
           {/* ---- Header + Footer (z-20) — below the panel / index so their close controls stay reachable ---- */}
-          {!menuOpen && (
-            <div className={hudClass}>
-              <Header onOpenMenu={openMenu} hidden={focused} />
-              <Footer
-                soundOn={soundOn}
-                onSoundToggle={toggleSound}
-                onReturnHome={handleReturnHome}
-              />
-            </div>
-          )}
+          {/* Stays mounted under the index so focus can return to its trigger; invisible also drops it from tab order. */}
+          <div className={`${hudClass} ${menuOpen ? "invisible" : ""} ${focused ? "max-md:invisible" : ""}`}>
+            <Header onOpenMenu={openMenu} hidden={focused} />
+            <Footer
+              soundOn={soundOn}
+              onSoundToggle={toggleSound}
+              onReturnHome={handleReturnHome}
+            />
+          </div>
         </>
       )}
     </div>

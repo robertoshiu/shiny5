@@ -39,8 +39,8 @@ export default class Navigation {
         break;
       case "f":
       case "F":
-        if (document.fullscreenElement) void document.exitFullscreen();
-        else void document.documentElement.requestFullscreen();
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
         break;
       case "Escape":
         if (blocked) this.experience.onEscape?.();

@@ -19,9 +19,25 @@ export function DeckIndex({ onSelect, onClose }: DeckIndexProps) {
     firstRef.current?.focus();
   }, []);
 
+  // Keep Tab / Shift+Tab inside the dialog.
+  const trapTab = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const items = e.currentTarget.querySelectorAll<HTMLElement>("button");
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   return (
     <div
       data-present-index
+      onKeyDown={trapTab}
       role="dialog"
       aria-modal="true"
       aria-label={t(UI.presentMenuLabel)}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useLang } from "@/lib/lang";
 import type { SlideDetail, DetailBlock, I18n } from "@/content/detailTypes";
 import { asset } from "@/lib/asset";
 import { usePrefersReducedMotion } from "@/lib/motion";
@@ -13,7 +14,6 @@ import { Tag } from "@/components/ui/Tag";
 
 interface Props {
   detail: SlideDetail;
-  lang: "中" | "EN";
   onClose: () => void;
 }
 
@@ -128,7 +128,8 @@ function BlockRenderer({ block, lang }: { block: DetailBlock; lang: Lang }) {
 
 /* ── InspectPanel ────────────────────────────────────────────────────────── */
 
-export function InspectPanel({ detail, lang, onClose }: Props) {
+export function InspectPanel({ detail, onClose }: Props) {
+  const lang: Lang = useLang() === "en" ? "EN" : "中";
   const reducedMotion = usePrefersReducedMotion();
   // First section open by default; others collapsed
   const [openSections, setOpenSections] = useState<Set<number>>(() => new Set([0]));
