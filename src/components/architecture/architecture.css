@@ -1,0 +1,18 @@
+/* Data-flow arrows (spec §6.4). Colour comes from the stroke-cyan token class on the path. */
+@keyframes arch-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.arch-flow-line {
+  stroke-dasharray: 6 6;
+}
+/* Moves only while the diagram is ≥ 50 % visible (data-playing is set by the component). */
+[data-playing="true"] > .arch-flow-line {
+  animation: arch-flow 1.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arch-flow-line {
+    animation: none !important;
+  }
+}
