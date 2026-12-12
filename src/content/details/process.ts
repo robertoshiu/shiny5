@@ -1,7 +1,5 @@
 import type { SlideDetail } from "../detailTypes";
-import { PROCESSES } from "../process";
 
-// T21 replaces the block with { kind: "component", id: "process" }.
 export const slideDetail: SlideDetail = {
   slug: "process",
   sections: [
@@ -12,7 +10,7 @@ export const slideDetail: SlideDetail = {
         src: "/assets/images/solutions-ai-matrix.webp",
         alt: { zh: "8 大工藝設備 × AI 對標矩陣示意底版", en: "Eight process tools × AI matrix plate" },
       },
-      block: { kind: "cards", items: PROCESSES.map(({ title, body, tag }) => ({ title, body, tag })) },
+      block: { kind: "component", id: "process" },
     },
   ],
 };

@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import type { SlideDetail, DetailBlock, I18n } from "@/content/detailTypes";
-import { STATS } from "@/content/stats";
 import { asset } from "@/lib/asset";
+import { usePrefersReducedMotion } from "@/lib/motion";
+import { ArchitectureDiagram } from "@/components/architecture/ArchitectureDiagram";
+import { ProcessGrid } from "@/components/site/process/ProcessGrid";
+import { StatGrid } from "@/components/ui/StatGrid";
+import { Tag } from "@/components/ui/Tag";
 
 /* ── Types ───────────────────────────────────────────────────────────────── */
 
@@ -19,133 +23,18 @@ function tStr(s: I18n, lang: "中" | "EN"): string {
   return lang === "中" ? s.zh : (s.en || s.zh);
 }
 
-/* ── Shared sub-components ───────────────────────────────────────────────── */
-
-function TagPill({ label, wrap }: { label: string; wrap?: boolean }) {
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        fontFamily: "var(--font-blender), 'Arial Narrow', monospace",
-        fontSize: 10,
-        fontWeight: 700,
-        letterSpacing: "0.08em",
-        color: "#05070f",
-        background: "#ffe600",
-        padding: "2px 7px",
-        borderRadius: 2,
-        textTransform: "uppercase" as const,
-        whiteSpace: wrap ? ("normal" as const) : ("nowrap" as const),
-        ...(wrap ? { wordBreak: "break-word" as const } : {}),
-        flexShrink: 0,
-        lineHeight: 1.6,
-      }}
-    >
-      {label}
-    </span>
-  );
-}
-
 /* ── Block renderers ─────────────────────────────────────────────────────── */
 
-function StatsBlock({
-  block,
-  lang,
-}: {
-  block: Extract<DetailBlock, { kind: "stats" }>;
-  lang: "中" | "EN";
-}) {
-  return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(148px, 1fr))",
-        gap: 1,
-        background: "rgba(255,230,0,0.07)",
-      }}
-    >
-      {block.ids.map((id) => {
-        const item = STATS[id];
-        return (
-          <div key={id} style={{ padding: "16px 18px", background: "#05070f" }}>
-            <div
-              style={{
-                fontFamily: "var(--font-blender), 'Arial Narrow', monospace",
-                fontSize: 26,
-                fontWeight: 700,
-                color: "#ffe600",
-                letterSpacing: "0.02em",
-                lineHeight: 1.1,
-              }}
-            >
-              {item.value}
-            </div>
-            <div
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: "#cfcfcf",
-                marginTop: 5,
-                textTransform: "uppercase" as const,
-                letterSpacing: "0.08em",
-                lineHeight: 1.4,
-              }}
-            >
-              {tStr(item.label, lang)}
-            </div>
-            {item.sub && (
-              <div
-                style={{
-                  fontSize: 10,
-                  color: "#8e8e8e",
-                  marginTop: 3,
-                  lineHeight: 1.55,
-                }}
-              >
-                {tStr(item.sub, lang)}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+type Lang = "中" | "EN";
 
-function TableBlock({
-  block,
-  lang,
-}: {
-  block: Extract<DetailBlock, { kind: "table" }>;
-  lang: "中" | "EN";
-}) {
+function TableBlock({ block, lang }: { block: Extract<DetailBlock, { kind: "table" }>; lang: Lang }) {
   return (
-    <div style={{ overflowX: "auto" }}>
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          fontFamily: "var(--font-blender), 'Arial Narrow', monospace",
-          fontSize: 12,
-          lineHeight: 1.5,
-        }}
-      >
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-small">
         <thead>
           <tr>
             {block.columns.map((col, i) => (
-              <th
-                key={i}
-                style={{
-                  padding: "8px 12px",
-                  textAlign: "left",
-                  color: "#ffe600",
-                  fontWeight: 700,
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase" as const,
-                  borderBottom: "1px solid rgba(255,230,0,0.25)",
-                  whiteSpace: "nowrap" as const,
-                }}
-              >
+              <th key={i} className="whitespace-nowrap border-b border-line-strong px-3 py-2 font-bold text-text">
                 {tStr(col, lang)}
               </th>
             ))}
@@ -153,23 +42,9 @@ function TableBlock({
         </thead>
         <tbody>
           {block.rows.map((row, ri) => (
-            <tr
-              key={ri}
-              style={{
-                background:
-                  ri % 2 === 0 ? "rgba(255,255,255,0.025)" : "transparent",
-              }}
-            >
+            <tr key={ri}>
               {row.map((cell, ci) => (
-                <td
-                  key={ci}
-                  style={{
-                    padding: "7px 12px",
-                    color: "#cfcfcf",
-                    borderBottom: "1px solid rgba(255,255,255,0.04)",
-                    verticalAlign: "top",
-                  }}
-                >
+                <td key={ci} className="border-b border-line px-3 py-2 align-top text-text-2">
                   {tStr(cell, lang)}
                 </td>
               ))}
@@ -181,147 +56,48 @@ function TableBlock({
   );
 }
 
-function DefsBlock({
-  block,
-  lang,
-}: {
-  block: Extract<DetailBlock, { kind: "defs" }>;
-  lang: "中" | "EN";
-}) {
+function DefsBlock({ block, lang }: { block: Extract<DetailBlock, { kind: "defs" }>; lang: Lang }) {
   return (
     <div>
       {block.items.map((item, i) => (
-        <div
-          key={i}
-          style={{
-            display: "flex",
-            gap: 14,
-            padding: "12px 0",
-            borderBottom: "1px solid rgba(255,255,255,0.05)",
-          }}
-        >
-          <div style={{ flexShrink: 0, width: 136 }}>
-            <div
-              style={{
-                fontWeight: 600,
-                color: "#ffffff",
-                fontSize: 13,
-                lineHeight: 1.4,
-              }}
-            >
-              {tStr(item.term, lang)}
-            </div>
+        <div key={i} className="flex gap-4 border-b border-line py-3">
+          <div className="w-32 shrink-0">
+            <div className="text-small font-bold text-text">{tStr(item.term, lang)}</div>
             {item.tag && (
-              <div style={{ marginTop: 5 }}>
-                <TagPill label={tStr(item.tag, lang)} wrap />
+              <div className="mt-2">
+                <Tag>{tStr(item.tag, lang)}</Tag>
               </div>
             )}
           </div>
-          <div
-            style={{
-              fontSize: 13,
-              color: "#8e8e8e",
-              lineHeight: 1.65,
-              flex: 1,
-              minWidth: 0,
-            }}
-          >
-            {tStr(item.desc, lang)}
-          </div>
+          <div className="min-w-0 flex-1 text-small text-text-2">{tStr(item.desc, lang)}</div>
         </div>
       ))}
     </div>
   );
 }
 
-function CardsBlock({
-  block,
-  lang,
-}: {
-  block: Extract<DetailBlock, { kind: "cards" }>;
-  lang: "中" | "EN";
-}) {
+function CardsBlock({ block, lang }: { block: Extract<DetailBlock, { kind: "cards" }>; lang: Lang }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <div className="flex flex-col gap-2">
       {block.items.map((item, i) => (
-        <div
-          key={i}
-          style={{
-            border: "1px solid rgba(255,255,255,0.1)",
-            padding: "14px 16px",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 10,
-              marginBottom: 7,
-              flexWrap: "wrap" as const,
-            }}
-          >
-            <span
-              style={{
-                fontWeight: 700,
-                fontSize: 14,
-                color: "#ffffff",
-                lineHeight: 1.35,
-              }}
-            >
-              {tStr(item.title, lang)}
-            </span>
-            {item.tag && <TagPill label={tStr(item.tag, lang)} />}
+        <div key={i} className="rounded border border-line p-4">
+          <div className="mb-2 flex flex-wrap items-start gap-2">
+            <span className="text-small font-bold text-text">{tStr(item.title, lang)}</span>
+            {item.tag && <Tag>{tStr(item.tag, lang)}</Tag>}
           </div>
-          <div
-            style={{
-              fontSize: 13,
-              color: "#8e8e8e",
-              lineHeight: 1.65,
-            }}
-          >
-            {tStr(item.body, lang)}
-          </div>
+          <div className="text-small text-text-2">{tStr(item.body, lang)}</div>
         </div>
       ))}
     </div>
   );
 }
 
-function ListBlock({
-  block,
-  lang,
-}: {
-  block: Extract<DetailBlock, { kind: "list" }>;
-  lang: "中" | "EN";
-}) {
+function ListBlock({ block, lang }: { block: Extract<DetailBlock, { kind: "list" }>; lang: Lang }) {
   return (
-    <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+    <ul className="m-0 list-none p-0">
       {block.items.map((item, i) => (
-        <li
-          key={i}
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            gap: 10,
-            padding: "6px 0",
-            fontSize: 13,
-            color: "#cfcfcf",
-            lineHeight: 1.6,
-            borderBottom: "1px solid rgba(255,255,255,0.04)",
-          }}
-        >
-          <span
-            aria-hidden
-            style={{
-              display: "block",
-              width: 6,
-              height: 6,
-              background: "#ffe600",
-              borderRadius: "50%",
-              flexShrink: 0,
-              marginTop: 6,
-            }}
-          />
+        <li key={i} className="flex items-start gap-3 border-b border-line py-2 text-small text-text">
+          <span aria-hidden className="mt-2 block h-[6px] w-[6px] shrink-0 bg-gold" />
           {tStr(item, lang)}
         </li>
       ))}
@@ -329,16 +105,14 @@ function ListBlock({
   );
 }
 
-function BlockRenderer({
-  block,
-  lang,
-}: {
-  block: DetailBlock;
-  lang: "中" | "EN";
-}) {
+function BlockRenderer({ block, lang }: { block: DetailBlock; lang: Lang }) {
   switch (block.kind) {
     case "stats":
-      return <StatsBlock block={block} lang={lang} />;
+      return (
+        <div className="rounded bg-surface-2 p-4">
+          <StatGrid ids={block.ids} />
+        </div>
+      );
     case "table":
       return <TableBlock block={block} lang={lang} />;
     case "defs":
@@ -347,25 +121,17 @@ function BlockRenderer({
       return <CardsBlock block={block} lang={lang} />;
     case "list":
       return <ListBlock block={block} lang={lang} />;
+    case "component":
+      return block.id === "architecture" ? <ArchitectureDiagram /> : <ProcessGrid />;
   }
 }
 
 /* ── InspectPanel ────────────────────────────────────────────────────────── */
 
 export function InspectPanel({ detail, lang, onClose }: Props) {
+  const reducedMotion = usePrefersReducedMotion();
   // First section open by default; others collapsed
-  const [openSections, setOpenSections] = useState<Set<number>>(
-    () => new Set([0])
-  );
-
-  // ESC key closes the panel
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [onClose]);
+  const [openSections, setOpenSections] = useState<Set<number>>(() => new Set([0]));
 
   const toggleSection = useCallback((i: number) => {
     setOpenSections((prev) => {
@@ -384,180 +150,46 @@ export function InspectPanel({ detail, lang, onClose }: Props) {
   return (
     <div
       onWheel={stopWheel}
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        bottom: 0,
-        width: "min(640px, 62vw)",
-        background: "rgba(5,7,15,0.82)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        borderRight: "1px solid rgba(255,230,0,0.14)",
-        overflowY: "auto",
-        overflowX: "hidden",
-        zIndex: 40,
-        pointerEvents: "auto",
-        display: "flex",
-        flexDirection: "column",
-        fontFamily:
-          "var(--font-nunito), system-ui, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif",
-      }}
+      className="pointer-events-auto fixed inset-y-0 left-0 z-40 w-full overflow-y-auto overflow-x-hidden border-r border-line bg-panel-90 md:w-[min(640px,62vw)]"
     >
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div
-        style={{
-          position: "sticky",
-          top: 0,
-          background: "rgba(5,7,15,0.96)",
-          borderBottom: "1px solid rgba(255,255,255,0.07)",
-          padding: "20px 24px 16px",
-          zIndex: 1,
-          display: "flex",
-          alignItems: "flex-start",
-          gap: 14,
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {detail.lede && (
-            <p
-              style={{
-                margin: 0,
-                fontSize: 13,
-                color: "#8e8e8e",
-                lineHeight: 1.65,
-              }}
-            >
-              {tStr(detail.lede, lang)}
-            </p>
-          )}
+      <div className="sticky top-0 z-10 flex items-start gap-4 border-b border-line bg-bg px-6 pb-4 pt-6">
+        <div className="min-w-0 flex-1">
+          {detail.lede && <p className="m-0 text-small text-text-2">{tStr(detail.lede, lang)}</p>}
         </div>
-
         <button
           onClick={onClose}
           aria-label="Close inspect panel (Escape)"
-          style={{
-            flexShrink: 0,
-            background: "none",
-            border: "1px solid rgba(255,255,255,0.2)",
-            color: "#ffffff",
-            width: 32,
-            height: 32,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            fontSize: 18,
-            lineHeight: 1,
-            transition: "border-color 0.15s, color 0.15s",
-            outline: "none",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = "#ffe600";
-            e.currentTarget.style.color = "#ffe600";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)";
-            e.currentTarget.style.color = "#ffffff";
-          }}
-          onFocus={(e) => {
-            e.currentTarget.style.outline = "2px solid rgba(255,230,0,0.55)";
-            e.currentTarget.style.outlineOffset = "2px";
-          }}
-          onBlur={(e) => {
-            e.currentTarget.style.outline = "none";
-          }}
+          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded border border-line-strong text-text hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         >
           ×
         </button>
       </div>
 
       {/* ── Accordion sections ───────────────────────────────────────────── */}
-      <div style={{ flex: 1, paddingBottom: 48 }}>
+      <div className="pb-12">
         {detail.sections.map((section, i) => {
           const isOpen = openSections.has(i);
 
           return (
-            <div
-              key={i}
-              style={{
-                borderBottom: "1px solid rgba(255,255,255,0.06)",
-              }}
-            >
+            <div key={i} className="border-b border-line">
               {/* Accordion trigger */}
               <button
-                role="button"
                 aria-expanded={isOpen}
                 aria-controls={`inspect-section-body-${i}`}
                 id={`inspect-section-heading-${i}`}
                 onClick={() => toggleSection(i)}
-                style={{
-                  width: "100%",
-                  background: "none",
-                  border: "none",
-                  padding: "15px 24px",
-                  textAlign: "left",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 14,
-                  outline: "none",
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.outline =
-                    "2px solid rgba(255,230,0,0.45)";
-                  e.currentTarget.style.outlineOffset = "-2px";
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.outline = "none";
-                }}
+                className="flex w-full cursor-pointer items-start gap-4 px-6 py-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
               >
                 {/* Chevron arrow */}
                 <span
                   aria-hidden
-                  style={{
-                    display: "block",
-                    width: 8,
-                    height: 8,
-                    flexShrink: 0,
-                    marginTop: 5,
-                    borderRight: "1.5px solid #ffe600",
-                    borderBottom: "1.5px solid #ffe600",
-                    transform: isOpen ? "rotate(-135deg)" : "rotate(45deg)",
-                    transition: "transform 0.25s ease",
-                  }}
+                  className={`mt-2 block h-2 w-2 shrink-0 border-b-2 border-r-2 border-gold transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "-rotate-[135deg]" : "rotate-45"}`}
                 />
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontFamily:
-                        "var(--font-blender), 'Arial Narrow', sans-serif",
-                      fontSize: 13,
-                      fontWeight: 700,
-                      textTransform: "uppercase" as const,
-                      letterSpacing: "0.1em",
-                      color: isOpen ? "#ffe600" : "#ffffff",
-                      transition: "color 0.2s ease",
-                      lineHeight: 1.35,
-                    }}
-                  >
-                    {tStr(section.heading, lang)}
-                  </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-h3-m font-bold text-text">{tStr(section.heading, lang)}</div>
                   {section.kicker && (
-                    <div
-                      style={{
-                        fontFamily:
-                          "var(--font-blender), 'Arial Narrow', monospace",
-                        fontSize: 10,
-                        color: "#8e8e8e",
-                        letterSpacing: "0.12em",
-                        marginTop: 3,
-                        textTransform: "uppercase" as const,
-                      }}
-                    >
-                      {section.kicker}
-                    </div>
+                    <div className="mt-1 font-mono text-kicker-m text-text-2">{section.kicker}</div>
                   )}
                 </div>
               </button>
@@ -567,57 +199,37 @@ export function InspectPanel({ detail, lang, onClose }: Props) {
                 id={`inspect-section-body-${i}`}
                 role="region"
                 aria-labelledby={`inspect-section-heading-${i}`}
-                style={{
-                  display: "grid",
-                  gridTemplateRows: isOpen ? "1fr" : "0fr",
-                  opacity: isOpen ? 1 : 0,
-                  transition:
-                    "grid-template-rows 0.3s ease, opacity 0.25s ease",
-                }}
+                inert={!isOpen}
+                className={`grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
               >
-                <div style={{ overflow: "hidden" }}>
-                  <div style={{ padding: "4px 24px 22px", position: "relative" }}>
-                    <div style={{ position: "relative", zIndex: 1 }}>
-                      {section.figure && (
-                        section.figure.src.endsWith(".mp4") ? (
-                          isOpen && (
-                            <video
-                              src={asset(section.figure.src)}
-                              poster={
-                                section.figure.poster
-                                  ? asset(section.figure.poster)
-                                  : undefined
-                              }
-                              muted
-                              loop
-                              playsInline
-                              autoPlay
-                              preload="none"
-                              aria-label={tStr(section.figure.alt, lang)}
-                              style={{
-                                width: "100%",
-                                display: "block",
-                                border: "1px solid rgba(255,255,255,0.1)",
-                                marginBottom: 16,
-                              }}
-                            />
-                          )
-                        ) : (
-                          <img
+                <div className="overflow-hidden">
+                  <div className="px-6 pb-6 pt-1">
+                    {section.figure &&
+                      (section.figure.src.endsWith(".mp4") ? (
+                        isOpen && (
+                          <video
                             src={asset(section.figure.src)}
-                            alt={tStr(section.figure.alt, lang)}
-                            loading="lazy"
-                            style={{
-                              width: "100%",
-                              display: "block",
-                              border: "1px solid rgba(255,255,255,0.1)",
-                              marginBottom: 16,
-                            }}
+                            poster={section.figure.poster ? asset(section.figure.poster) : undefined}
+                            muted
+                            loop
+                            playsInline
+                            autoPlay={!reducedMotion}
+                            controls={reducedMotion}
+                            preload="none"
+                            aria-label={tStr(section.figure.alt, lang)}
+                            className="mb-4 block w-full rounded border border-line"
                           />
                         )
-                      )}
-                      <BlockRenderer block={section.block} lang={lang} />
-                    </div>
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={asset(section.figure.src)}
+                          alt={tStr(section.figure.alt, lang)}
+                          loading="lazy"
+                          className="mb-4 block w-full rounded border border-line"
+                        />
+                      ))}
+                    <BlockRenderer block={section.block} lang={lang} />
                   </div>
                 </div>
               </div>
