@@ -188,7 +188,7 @@ try {
       // The HUD may be idle-hidden and the index hides it: click the toggle through the DOM, not the pointer.
       const setLang = async (lang: "zh" | "en") => {
         await page.evaluate((l) => document.querySelector<HTMLButtonElement>(`button[data-lang='${l}']`)?.click(), lang);
-        await page.waitForFunction((l) => document.documentElement.lang === l, lang, { timeout: 2000 });
+        await page.waitForFunction((l) => document.documentElement.lang === l, lang === "zh" ? "zh-Hant" : "en", { timeout: 2000 });
       };
       const label = (sel: string) => page.locator(`${sel} button[aria-label]`).first().getAttribute("aria-label");
       await page.mouse.move(300, 300);
@@ -200,6 +200,8 @@ try {
       await page.keyboard.press("Escape");
       await page.locator("[data-present-index]").waitFor({ state: "detached" });
       await setLang("zh");
+      await page.keyboard.press("ArrowRight"); // slide 1 has no inspect panel
+      await page.waitForFunction(() => document.querySelector("[data-present-counter]")?.textContent?.trim() === "02 / 07", undefined, { timeout: 8000 });
       await page.mouse.move(500, 400);
       await page.locator("[data-present-inspect]").first().click();
       const panel = page.locator("button[aria-label]", { hasText: "×" });
