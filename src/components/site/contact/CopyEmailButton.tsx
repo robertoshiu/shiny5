@@ -11,7 +11,11 @@ export function CopyEmailButton() {
   return (
     <button type="button" className={buttonClass("secondary")}
       onClick={async () => {
-        await navigator.clipboard.writeText(CONTACT_EMAIL);
+        try {
+          await navigator.clipboard.writeText(CONTACT_EMAIL);
+        } catch {
+          return;
+        }
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}>
