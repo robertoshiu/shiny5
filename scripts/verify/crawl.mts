@@ -43,12 +43,15 @@ try {
       // ERR_ABORTED is the browser cancelling its own request (navigation, media range), not a failed asset.
       page.on("requestfailed", (r) => { if (r.failure()?.errorText !== "net::ERR_ABORTED") bad.push(`FAILED ${r.url()} ${r.failure()?.errorText} (${route})`); });
       // An empty 404 body makes Chrome fail the navigation itself; the response listener has already recorded it.
-      const loaded = await page.goto(`${ORIGIN}${base}${route}`, { waitUntil: "networkidle" }).then(() => true, () => false);
+      const loaded = await page.goto(`${ORIGIN}${base}${route}`, { waitUntil: "networkidle" }).then(() => true, (e: Error) => { bad.push(`LOAD ${route}: ${e.message.split("\n")[0]}`); return false; });
       if (!loaded) { await page.close(); continue; }
       if (route === "/present/") {
         const enter = page.locator("[data-present-enter]:not([disabled])");
-        try {
-          await enter.waitFor({ timeout: 15000 });
+        // Skip only when the enter button is genuinely absent / disabled; any later error is a failure.
+        const found = await enter.waitFor({ timeout: 15000 }).then(() => true, () => false);
+        if (!found) {
+          console.log(`[skip] present walk-through (no enabled [data-present-enter]; expected until T23)`);
+        } else {
           await enter.click();
           for (let i = 0; i < 7; i++) {
             const inspect = page.locator("[data-present-inspect]");
@@ -61,8 +64,6 @@ try {
             await page.waitForTimeout(3500);
           }
           await page.waitForLoadState("networkidle");
-        } catch {
-          console.log(`[skip] present walk-through (no enabled [data-present-enter]; expected until T23)`);
         }
       }
       await page.close();
@@ -75,8 +76,9 @@ try {
 }
 
 if (bad.length) {
-  for (const b of new Set(bad)) console.log(`✗ ${b}`);
-  console.log(`crawl ${base || "(no basePath)"}: ${bad.length} failure(s) out of ${requests} requests`);
+  const unique = new Set(bad);
+  for (const b of unique) console.log(`✗ ${b}`);
+  console.log(`crawl ${base || "(no basePath)"}: ${unique.size} failure(s) out of ${requests} requests`);
   process.exit(1);
 }
 console.log(`✓ crawl ${base || "(no basePath)"}: ${requests} requests, all 200`);

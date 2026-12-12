@@ -28,12 +28,14 @@ function audit({ tokens, allowed, deck }: { tokens: Record<string, string>; allo
     const el = node.parentElement;
     if (!el || !node.data.trim() || seen.has(el) || el.closest("svg, [aria-hidden='true'], [inert], script, style")) continue;
     seen.add(el);
+    // All direct text of the element: the CJK weight check is per element, not per first text node.
+    const own = Array.from(el.childNodes).filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => (n as Text).data).join("");
     const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
     if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0 || r.width === 0 || r.height === 0) continue;
 
     // §10.3 CJK weight
-    if (CJK.test(node.data) && !["400", "700"].includes(cs.fontWeight)) out.push(`[weight ${cs.fontWeight}] ${label(el)}`);
+    if (CJK.test(own) && !["400", "700"].includes(cs.fontWeight)) out.push(`[weight ${cs.fontWeight}] ${label(el)}`);
     // §10.1 clipped text
     if ((cs.overflow === "hidden" || cs.textOverflow === "ellipsis") && el.scrollWidth > el.clientWidth + 1) out.push(`[clipped] ${label(el)}`);
 
@@ -53,7 +55,10 @@ function audit({ tokens, allowed, deck }: { tokens: Record<string, string>; allo
     // §10.2 canvas / img / video under the text: inspect the paint stack at the text's centre.
     // "/" and "/careers/": never allowed. "/present/": allowed only when the text's solid / panel-90 background
     // element is painted above the media.
-    const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    // elementsFromPoint only sees the viewport: scroll the text into view first, then use its viewport rect.
+    el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    const vr = el.getBoundingClientRect();
+    const stack = document.elementsFromPoint(vr.left + vr.width / 2, vr.top + vr.height / 2);
     const mediaIdx = stack.findIndex(isMedia);
     if (mediaIdx > -1) {
       const bgIdx = bgEl ? stack.indexOf(bgEl) : -1;
@@ -124,13 +129,19 @@ try {
       for (const [state, isDeck] of states) await run(state, isDeck);
       if (deck) {
         const enter = page.locator("[data-present-enter]:not([disabled])");
-        try {
-          await enter.waitFor({ timeout: 15000 });
-          await enter.click();
-          await page.waitForTimeout(1500);
-          await run("hud", true);
-        } catch {
+        // Skip only when the button is genuinely absent / disabled; anything after it was found is a violation.
+        const found = await enter.waitFor({ timeout: 15000 }).then(() => true, () => false);
+        if (!found) {
           console.log(`[skip] present HUD @${width} (no enabled [data-present-enter]; expected until T23)`);
+        } else {
+          try {
+            await enter.click();
+            await page.waitForTimeout(1500);
+            await run("hud", true);
+          } catch (e) {
+            console.log(`✗ ${route} @${width} hud  [error] ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`);
+            violations++;
+          }
         }
       }
       await page.close();

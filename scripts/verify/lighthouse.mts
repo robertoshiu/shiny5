@@ -1,35 +1,75 @@
 // Runs the pinned Lighthouse CLI (mobile is LH's default form factor) 3× per route against the /shiny5 build; medians.
-import { execFileSync } from "node:child_process";
+// Every run has a hard timeout (LH_TIMEOUT_MS, default 180 s): on expiry its whole process tree (LH + its Chrome) is
+// killed and the run counts as a failure, so a hung page can never stall acceptance.
+import { spawn, spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { serveOut } from "./serve.mts";
 import { GL_ARGS, ORIGIN, ROUTES } from "./lib.mts";
 
 // Direct file path: the package "exports" map may not expose the CLI to require.resolve.
 const cli = join(process.cwd(), "node_modules", "lighthouse", "cli", "index.js");
+const TIMEOUT_MS = Number(process.env.LH_TIMEOUT_MS ?? 180_000);
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+
+/** Resolves with stdout, or rejects with a readable reason (timeout, non-zero exit). */
+function runLighthouse(url: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    // chrome-launcher (bundled with Lighthouse) finds the installed Google Chrome; no browser download (plan §4 D3).
+    const child = spawn(process.execPath, [cli, url, "--quiet", "--output=json", "--output-path=stdout",
+      "--only-categories=accessibility,performance", `--chrome-flags=--headless=new ${GL_ARGS.join(" ")}`],
+      { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+    const chunks: Buffer[] = [];
+    let stderr = "";
+    child.stdout.on("data", (d: Buffer) => chunks.push(d));
+    child.stderr.on("data", (d: Buffer) => { stderr = (stderr + d).slice(-500); });
+    const timer = setTimeout(() => {
+      // Only the process tree this script started.
+      if (process.platform === "win32") spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"]);
+      else try { process.kill(-child.pid!, "SIGKILL"); } catch { /* already gone */ }
+      reject(new Error(`timed out after ${TIMEOUT_MS / 1000}s (process tree killed)`));
+    }, TIMEOUT_MS);
+    child.on("error", (e) => { clearTimeout(timer); reject(e); });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve(Buffer.concat(chunks).toString());
+      else reject(new Error(`lighthouse exited with ${code}: ${stderr.trim().split("\n").pop()}`));
+    });
+  });
+}
+
 const server = await serveOut({ basePath: "/shiny5" });
-// chrome-launcher (bundled with Lighthouse) finds the installed Google Chrome; no browser download (plan §4 D3).
-const env = process.env;
 let failed = false;
 
-for (const route of ROUTES) {
-  const a11y: number[] = [];
-  const lcp: number[] = [];
-  const lcpNodes: string[] = [];
-  for (let i = 0; i < 3; i++) {
-    const json = execFileSync(process.execPath, [cli, `${ORIGIN}/shiny5${route}`, "--quiet", "--output=json", "--output-path=stdout",
-      "--only-categories=accessibility,performance", `--chrome-flags=--headless=new ${GL_ARGS.join(" ")}`], { env, maxBuffer: 64 << 20 }).toString();
-    const lhr = JSON.parse(json);
-    a11y.push(Math.round(lhr.categories.accessibility.score * 100));
-    lcp.push(lhr.audits["largest-contentful-paint"].numericValue);
-    const found = JSON.stringify(lhr.audits["largest-contentful-paint-element"]?.details ?? {}).match(/"snippet":"(<[a-z0-9-]+)/);
-    lcpNodes.push(found ? found[1] : "?");
+try {
+  for (const route of ROUTES) {
+    const a11y: number[] = [];
+    const lcp: number[] = [];
+    const lcpNodes: string[] = [];
+    let routeFailed = false;
+    for (let i = 0; i < 3 && !routeFailed; i++) {
+      try {
+        const lhr = JSON.parse(await runLighthouse(`${ORIGIN}/shiny5${route}`));
+        const score = lhr.categories?.accessibility?.score;
+        const value = lhr.audits?.["largest-contentful-paint"]?.numericValue;
+        if (!Number.isFinite(score)) throw new Error("accessibility score missing");
+        if (!Number.isFinite(value)) throw new Error("LCP missing");
+        a11y.push(Math.round(score * 100));
+        lcp.push(value);
+        const found = JSON.stringify(lhr.audits["largest-contentful-paint-element"]?.details ?? {}).match(/"snippet":"(<[a-z0-9-]+)/);
+        lcpNodes.push(found ? found[1] : "?");
+      } catch (e) {
+        console.log(`✗ ${route}  run ${i + 1}: ${e instanceof Error ? e.message : String(e)}`);
+        routeFailed = true;
+      }
+    }
+    if (routeFailed) { failed = true; continue; }
+    const a = median(a11y);
+    const l = Math.round(median(lcp));
+    console.log(`${route}  a11y ${a11y.join("/")} → ${a}   LCP ${lcp.map(Math.round).join("/")}ms → ${l}ms   LCP element ${lcpNodes.join(",")}`);
+    if (a < 95) failed = true;
+    if (route === "/" && (l > 2500 || lcpNodes.some((n) => /^<(img|canvas|video|svg)$/.test(n)))) failed = true;
   }
-  const a = median(a11y);
-  const l = Math.round(median(lcp));
-  console.log(`${route}  a11y ${a11y.join("/")} → ${a}   LCP ${lcp.map(Math.round).join("/")}ms → ${l}ms   LCP element ${lcpNodes.join(",")}`);
-  if (a < 95) failed = true;
-  if (route === "/" && (l > 2500 || lcpNodes.some((n) => /^<(img|canvas|video|svg)$/.test(n)))) failed = true;
+} finally {
+  server.close();
 }
-server.close();
 process.exit(failed ? 1 : 0);

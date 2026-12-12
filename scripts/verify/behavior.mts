@@ -64,15 +64,18 @@ try {
       eq("[data-hero-visual] mode", await page.locator("[data-hero-visual]").first().getAttribute("data-mode"), "static");
       eq("[data-arch] autoplay", await page.locator("[data-arch]").first().getAttribute("data-autoplay"), "off");
       const before = await activeLayers();
+      ok("[data-arch-layer][aria-pressed=true] exists (architecture rendered)", before.length > 0);
       await page.waitForTimeout(7000);
       eq("active architecture layer after 7s", await activeLayers(), before);
       eq("[data-hero-visual] mode after 7s", await page.locator("[data-hero-visual]").first().getAttribute("data-mode"), "static");
       eq(".glb requests", glb, []);
       const playing = await page.$$eval("[data-arch-flow]", (els) => els.map((e) => e.getAttribute("data-playing")));
+      ok("[data-arch-flow] elements exist", playing.length > 0);
       ok("every [data-arch-flow] has data-playing=false", playing.every((p) => p === "false"));
       // Scroll to the bottom in steps so any in-view observers fire.
       for (let y = 0; y < 60; y++) { await page.mouse.wheel(0, 600); await page.waitForTimeout(60); }
       await page.waitForTimeout(500);
+      ok("[data-reveal] elements exist", (await page.locator("[data-reveal]").count()) > 0);
       const unsettled = await page.$$eval("[data-reveal]", (els) =>
         els.map((e) => { const cs = getComputedStyle(e); return { id: e.getAttribute("data-reveal"), t: cs.transform, o: cs.opacity }; })
           .filter((s) => s.t !== "none" || s.o !== "1"));

@@ -1,7 +1,7 @@
 // Serve ./out like GitHub Pages: optional basePath, dir → dir/index.html, dir without trailing slash → 301.
 import { createServer, type Server } from "node:http";
 import { createReadStream, existsSync, statSync } from "node:fs";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
@@ -21,7 +21,8 @@ export function serveOut(opts: { root?: string; basePath?: string; port?: number
       path = path.slice(basePath.length) || "/";
     }
     let file = normalize(join(root, path));
-    if (!file.startsWith(root)) return void res.writeHead(403).end();
+    const rel = relative(root, file);
+    if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return void res.writeHead(403).end();
     if (existsSync(file) && statSync(file).isDirectory()) {
       if (!url.pathname.endsWith("/")) return void res.writeHead(301, { Location: `${url.pathname}/` }).end();
       file = join(file, "index.html");
