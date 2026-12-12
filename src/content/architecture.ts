@@ -25,7 +25,7 @@ export interface Module {
   layers: LayerId[];
 }
 
-/** One-sentence summary for /present slide 2 (first sentence of the old SLIDES[2] description). */
+/** One-sentence summary for /present slide 2 (first sentence of the old deck slide 3 description). */
 export const ARCHITECTURE_SUMMARY: I18n = {
   zh: "六層架構不只是技術分層——它是六個明確的解題框架。",
   en: "The six-layer stack is not just a technical taxonomy — it is six explicit problem-solving frameworks.",
