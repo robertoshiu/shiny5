@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useLang } from "@/lib/lang";
 import type { SlideDetail, DetailBlock, I18n } from "@/content/detailTypes";
 import { asset } from "@/lib/asset";
@@ -21,6 +21,33 @@ interface Props {
 
 function tStr(s: I18n, lang: "中" | "EN"): string {
   return lang === "中" ? s.zh : (s.en || s.zh);
+}
+
+/** Starts muted/looped playback on the client only when reduced motion is off (never an autoplay attribute in the static HTML); otherwise stays paused with controls (DESIGN §6). */
+function InspectVideo({ src, poster, alt }: { src: string; poster?: string; alt: string }) {
+  const reduced = usePrefersReducedMotion();
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    // `reduced` still holds the server snapshot during hydration, so ask the browser directly.
+    if (reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) video.pause();
+    else video.play().catch(() => {});
+  }, [reduced]);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      controls={reduced}
+      preload="none"
+      aria-label={alt}
+      className="mb-4 block w-full rounded border border-line"
+    />
+  );
 }
 
 /* ── Block renderers ─────────────────────────────────────────────────────── */
@@ -130,7 +157,6 @@ function BlockRenderer({ block, lang }: { block: DetailBlock; lang: Lang }) {
 
 export function InspectPanel({ detail, onClose }: Props) {
   const lang: Lang = useLang() === "en" ? "EN" : "中";
-  const reducedMotion = usePrefersReducedMotion();
   // First section open by default; others collapsed
   const [openSections, setOpenSections] = useState<Set<number>>(() => new Set([0]));
 
@@ -208,17 +234,10 @@ export function InspectPanel({ detail, onClose }: Props) {
                     {section.figure &&
                       (section.figure.src.endsWith(".mp4") ? (
                         isOpen && (
-                          <video
+                          <InspectVideo
                             src={asset(section.figure.src)}
                             poster={section.figure.poster ? asset(section.figure.poster) : undefined}
-                            muted
-                            loop
-                            playsInline
-                            autoPlay={!reducedMotion}
-                            controls={reducedMotion}
-                            preload="none"
-                            aria-label={tStr(section.figure.alt, lang)}
-                            className="mb-4 block w-full rounded border border-line"
+                            alt={tStr(section.figure.alt, lang)}
                           />
                         )
                       ) : (
