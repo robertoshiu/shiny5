@@ -28,7 +28,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
     return () => io.disconnect();
   }, [reduced]);
   return (
-    <div ref={ref} data-reveal={state} className={cn("transition-[opacity,transform] duration-[600ms] ease-out motion-reduce:transition-none", state === "hidden" && "translate-y-4 opacity-0", className)}>
+    <div ref={ref} data-reveal={state} className={cn("transition-[opacity,transform] duration-[600ms] ease-out motion-reduce:transition-none", state === "hidden" && !reduced && "translate-y-4 opacity-0", className)}>
       {children}
     </div>
   );
