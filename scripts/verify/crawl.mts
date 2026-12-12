@@ -55,6 +55,9 @@ try {
           await page.locator("[data-present-enter]:not([disabled])").waitFor({ timeout: 15000 })
             .catch(() => { throw new Error("[data-present-enter] never became enabled"); });
           await enter.click();
+          // The return control must resolve to the site root under this basePath.
+          const returnHref = await page.locator("a[aria-label='Return to ShinyLogic']").evaluate((a) => (a as HTMLAnchorElement).href);
+          if (returnHref !== `${ORIGIN}${base}/`) bad.push(`return link href ${returnHref}, want ${ORIGIN}${base}/ (${route})`);
           for (let i = 0; i < 7; i++) {
             const inspect = page.locator("[data-present-inspect]");
             // The HUD hides after 3 s idle (spec §7.6): wake it with pointer activity before interacting.

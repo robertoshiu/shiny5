@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Logo } from "./Logo";
 import { LangToggle } from "@/components/site/LangToggle";
+import { asset } from "@/lib/asset";
 
 // ---- 6-bar animated waveform sound toggle ----
 const BAR_DURATIONS = [0.7, 1.0, 0.65, 0.9, 0.55, 0.8]; // seconds per bar
@@ -43,10 +44,9 @@ function SoundToggle({ on, onToggle }: SoundToggleProps) {
 interface FooterProps {
   soundOn?: boolean;
   onSoundToggle?: () => void;
-  onReturnHome: () => void;
 }
 
-export function Footer({ soundOn: soundOnProp, onSoundToggle: onSoundToggleProp, onReturnHome }: FooterProps) {
+export function Footer({ soundOn: soundOnProp, onSoundToggle: onSoundToggleProp }: FooterProps) {
   const [internalSoundOn, setInternalSoundOn] = useState(false);
 
   // Allow external control or internal fallback
@@ -63,16 +63,15 @@ export function Footer({ soundOn: soundOnProp, onSoundToggle: onSoundToggleProp,
 
       <SoundToggle on={soundOn} onToggle={handleSoundToggle} />
 
-      {/* Return — logo only below lg */}
-      <button
-        type="button"
-        onClick={onReturnHome}
+      {/* Return to the site homepage — logo only below lg. Plain <a>: a full navigation tears down the WebGL engine and audio. */}
+      <a
+        href={asset("/")}
         aria-label="Return to ShinyLogic"
         className="pointer-events-auto flex cursor-pointer items-center gap-3 rounded bg-panel-90 px-3 py-1"
       >
         <Logo size={28} />
         <span className="hidden font-mono text-kicker text-text-2 lg:inline">Return to ShinyLogic</span>
-      </button>
+      </a>
     </div>
   );
 }

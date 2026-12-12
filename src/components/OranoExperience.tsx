@@ -118,18 +118,6 @@ export default function OranoExperience() {
     }
   }, [focused]);
 
-  // ---- Return to home: exit focus + menu, then back to hero landing ----
-  const handleReturnHome = useCallback(() => {
-    setFocused(false);
-    expRef.current?.exitFocus();
-    setMenuOpen(false);
-    expRef.current?.closeMenu?.();
-    setPhase("loading");
-    expRef.current?.goTo(0);
-    setSlideIndex(0);
-    audioRef.current.play("woosh");
-  }, []);
-
   // ---- Chrome → engine wiring ----
   const handlePrev = useCallback(() => {
     expRef.current?.prev();
@@ -278,7 +266,6 @@ export default function OranoExperience() {
             <Footer
               soundOn={soundOn}
               onSoundToggle={toggleSound}
-              onReturnHome={handleReturnHome}
             />
           </div>
         </>

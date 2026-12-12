@@ -167,6 +167,18 @@ try {
       await page.waitForTimeout(800);
       ok(`PageDown did not scroll / (scrollY ${before} → ${await page.evaluate(() => window.scrollY)})`, (await page.evaluate(() => window.scrollY)) > before);
     }));
+
+  await check("§7.6 /present return control is a link to the site homepage", () =>
+    withContext(browser, desktop, async (page) => {
+      await page.goto(`${ORIGIN}/present/`);
+      await enterDeck(page);
+      const ret = page.locator("a[aria-label='Return to ShinyLogic']");
+      eq("return control count", await ret.count(), 1);
+      eq("return link resolved href", await ret.evaluate((a) => (a as HTMLAnchorElement).href), `${ORIGIN}/`);
+      await page.mouse.move(300, 300);
+      await ret.click();
+      await page.waitForURL(`${ORIGIN}/`, { timeout: 10000 });
+    }));
 } finally {
   await browser.close();
   server.close();
