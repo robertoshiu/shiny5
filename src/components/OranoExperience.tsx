@@ -17,6 +17,7 @@ import { useAudio } from "./chrome/audio/useAudio";
 import { InspectPanel } from "./chrome/InspectPanel";
 import { HomeBackdrop } from "./chrome/HomeBackdrop";
 import { DETAILS } from "@/content/details";
+import { SECTIONS } from "@/content/sections";
 
 const TOTAL = SLIDES.length; // 4
 
@@ -162,6 +163,7 @@ export default function OranoExperience() {
   const toggleSound = useCallback(() => setSoundOn((on) => !on), []);
 
   const slide = SLIDES[slideIndex];
+  const detail = DETAILS[SECTIONS[slideIndex].id];
 
   return (
     <>
@@ -241,9 +243,9 @@ export default function OranoExperience() {
                   Rendered bare (no full-screen wrapper) so the right side stays
                   clickable — otherwise a transparent inset-0 layer swallowed the
                   BACK/返回 button's clicks. ---- */}
-          {focused && DETAILS[slide.slug] && (
+          {focused && detail && (
             <InspectPanel
-              detail={DETAILS[slide.slug]}
+              detail={detail}
               lang={lang}
               onClose={handleToggleFocus}
             />

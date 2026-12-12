@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import type { SlideDetail, DetailBlock, I18n } from "@/content/detailTypes";
+import { STATS } from "@/content/stats";
 import { asset } from "@/lib/asset";
 
 /* ── Types ───────────────────────────────────────────────────────────────── */
@@ -63,47 +64,50 @@ function StatsBlock({
         background: "rgba(255,230,0,0.07)",
       }}
     >
-      {block.items.map((item, i) => (
-        <div key={i} style={{ padding: "16px 18px", background: "#05070f" }}>
-          <div
-            style={{
-              fontFamily: "var(--font-blender), 'Arial Narrow', monospace",
-              fontSize: 26,
-              fontWeight: 700,
-              color: "#ffe600",
-              letterSpacing: "0.02em",
-              lineHeight: 1.1,
-            }}
-          >
-            {item.value}
-          </div>
-          <div
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: "#cfcfcf",
-              marginTop: 5,
-              textTransform: "uppercase" as const,
-              letterSpacing: "0.08em",
-              lineHeight: 1.4,
-            }}
-          >
-            {tStr(item.label, lang)}
-          </div>
-          {item.sub && (
+      {block.ids.map((id) => {
+        const item = STATS[id];
+        return (
+          <div key={id} style={{ padding: "16px 18px", background: "#05070f" }}>
             <div
               style={{
-                fontSize: 10,
-                color: "#8e8e8e",
-                marginTop: 3,
-                lineHeight: 1.55,
+                fontFamily: "var(--font-blender), 'Arial Narrow', monospace",
+                fontSize: 26,
+                fontWeight: 700,
+                color: "#ffe600",
+                letterSpacing: "0.02em",
+                lineHeight: 1.1,
               }}
             >
-              {tStr(item.sub, lang)}
+              {item.value}
             </div>
-          )}
-        </div>
-      ))}
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: "#cfcfcf",
+                marginTop: 5,
+                textTransform: "uppercase" as const,
+                letterSpacing: "0.08em",
+                lineHeight: 1.4,
+              }}
+            >
+              {tStr(item.label, lang)}
+            </div>
+            {item.sub && (
+              <div
+                style={{
+                  fontSize: 10,
+                  color: "#8e8e8e",
+                  marginTop: 3,
+                  lineHeight: 1.55,
+                }}
+              >
+                {tStr(item.sub, lang)}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -573,20 +577,6 @@ export function InspectPanel({ detail, lang, onClose }: Props) {
               >
                 <div style={{ overflow: "hidden" }}>
                   <div style={{ padding: "4px 24px 22px", position: "relative" }}>
-                    {section.backdrop && (
-                      <div
-                        aria-hidden
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          backgroundImage: `url(${asset(section.backdrop.src)})`,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                          opacity: section.backdrop.opacity ?? 0.18,
-                          pointerEvents: "none",
-                        }}
-                      />
-                    )}
                     <div style={{ position: "relative", zIndex: 1 }}>
                       {section.figure && (
                         section.figure.src.endsWith(".mp4") ? (

@@ -18,9 +18,6 @@ interface HeroLandingProps {
 
 const monoFont = "'Spline Sans Mono', monospace";
 
-const CHIPS_ZH = ['≤4hr', '六層架構', '≥95%', '100%'];
-const CHIPS_EN = ['≤4hr', 'Six-Layer Architecture', '≥95%', '100%'];
-
 /** No forward movement for this long → show an indeterminate pulse, not a frozen bar. */
 const STALL_MS = 8000;
 
@@ -39,7 +36,6 @@ export function HeroLanding({
   visible = true,
 }: HeroLandingProps) {
   const isZh = lang === '中';
-  const chips = isZh ? CHIPS_ZH : CHIPS_EN;
   const ready = progress >= 1;
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -250,36 +246,6 @@ export function HeroLanding({
               </>
             )}
           </h1>
-
-          {/* Chips */}
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              gap: 10,
-              marginBottom: 36,
-            }}
-          >
-            {chips.map((chip) => (
-              <span
-                key={chip}
-                style={{
-                  fontFamily: monoFont,
-                  fontWeight: 500,
-                  fontSize: 12,
-                  letterSpacing: '0.12em',
-                  color: '#E9C46A',
-                  border: '1px solid rgba(233,196,106,0.35)',
-                  borderRadius: 2,
-                  padding: '5px 14px',
-                  background: 'rgba(233,196,106,0.07)',
-                }}
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
 
           {/* Primary CTA */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>

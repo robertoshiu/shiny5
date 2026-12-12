@@ -1,4 +1,5 @@
 import type { SlideDetail } from "../detailTypes";
+import { STAT_GROUPS } from "../stats";
 
 export const slideDetail: SlideDetail = {
   slug: "careers",
@@ -128,36 +129,7 @@ export const slideDetail: SlideDetail = {
     {
       heading: { zh: "拿授權，拿責任", en: "Own the Authority. Own the Outcome." },
       kicker: "// 04 · CULTURE & VALUES",
-      block: {
-        kind: "stats",
-        items: [
-          {
-            value: "8 Gates",
-            label: { zh: "Gate 審查", en: "Gate Reviews" },
-            sub: { zh: "四階段逐道把關推進", en: "phased go/no-go across all four build stages" },
-          },
-          {
-            value: "1 A",
-            label: { zh: "每議題唯一負責人", en: "Accountable per Issue" },
-            sub: { zh: "RACI 強制執行，無層級審批迴圈", en: "RACI enforced, no approval loops" },
-          },
-          {
-            value: "3 Tiers",
-            label: { zh: "風險升級", en: "Risk Escalation" },
-            sub: { zh: "紅 / 黃 / 綠，透明可視", en: "Red / Amber / Green — always visible" },
-          },
-          {
-            value: "Quarterly",
-            label: { zh: "DR 演練", en: "DR Drills" },
-            sub: { zh: "納入季度 Review 閉環", en: "integrated into the quarterly review cycle" },
-          },
-          {
-            value: "100%",
-            label: { zh: "跨廠模板歸檔", en: "Cross-Fab Templates" },
-            sub: { zh: "無知識孤島", en: "zero knowledge silos" },
-          },
-        ],
-      },
+      block: { kind: "stats", ids: STAT_GROUPS.culture },
     },
     {
       heading: { zh: "代表性職缺", en: "Representative Open Roles" },
