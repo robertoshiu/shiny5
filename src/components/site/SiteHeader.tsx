@@ -26,7 +26,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-4">
           <LangToggle />
-          <Link href="/present/" className="text-small text-text-2 transition-colors duration-200 ease-out hover:text-gold max-md:hidden"><T s={UI.presentMode} /></Link>
+          <Link href="/present/" prefetch={false} className="text-small text-text-2 transition-colors duration-200 ease-out hover:text-gold max-md:hidden"><T s={UI.presentMode} /></Link>
           <Button href="/#contact" variant="secondary" className="max-md:hidden"><T s={UI.ctaConsult} /></Button>
         </div>
       </div>
