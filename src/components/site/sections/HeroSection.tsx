@@ -1,12 +1,32 @@
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { Kicker } from "@/components/ui/Kicker";
+import { StatGrid } from "@/components/ui/StatGrid";
 import { HERO } from "@/content/hero";
-import { SECTION_BY_ID } from "@/content/sections";
+import { SECTION_BY_ID, siteKicker } from "@/content/sections";
+import { UI } from "@/content/site";
+import { STAT_GROUPS } from "@/content/stats";
+import { asset } from "@/lib/asset";
 import { T } from "@/lib/lang";
 
 export function HeroSection() {
+  const s = SECTION_BY_ID.hero;
   return (
-    <section id="hero" data-section="hero" aria-label={SECTION_BY_ID.hero.title.zh} className="bg-bg">
-      <div className="mx-auto max-w-content px-6 py-16 md:py-24">
-        <h1 className="max-w-measure text-display-m md:text-display text-text"><T s={HERO.headline} /></h1>
+    <section id="hero" data-section="hero" aria-label={s.title.zh} className="bg-bg">
+      <div className="mx-auto max-w-content px-6 pb-16 pt-12 md:pb-24 md:pt-24">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export; logo-metal.webp is 640x250 */}
+        <img src={asset("/assets/images/logo-metal.webp")} alt="" aria-hidden width={123} height={48} className="h-12 w-auto" />
+        <Kicker className="mt-6">{siteKicker(s)}</Kicker>
+        <h1 className="mt-4 max-w-measure text-display-m md:text-display text-text"><T s={HERO.headline} /></h1>
+        <p className="mt-6 max-w-measure text-body-m md:text-body text-text-2"><T s={HERO.subtitle} /></p>
+        <ul className="mt-6 flex flex-wrap gap-2">
+          {HERO.positioning.map((p) => <li key={p.zh}><Chip><T s={p} /></Chip></li>)}
+        </ul>
+        <div id="hero-cta" className="mt-8 flex flex-wrap gap-3">
+          <Button href="/#contact" variant="primary"><T s={UI.ctaConsult} /></Button>
+          <Button href="/#architecture" variant="secondary"><T s={UI.ctaArchitecture} /></Button>
+        </div>
+        <div className="mt-12"><StatGrid ids={STAT_GROUPS.hero} /></div>
       </div>
     </section>
   );
