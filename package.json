@@ -18,7 +18,7 @@
     "check:colors": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-colors.mts",
     "check:illustrations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-illustrations.mts",
     "check:fonts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-fonts.mts",
-    "check": "npm run check:contrast && npm run check:content && npm run check:fonts",
+    "check": "npm run check:contrast && npm run check:content && npm run check:fonts && npm run check:illustrations && npm run check:colors",
     "verify:audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/audit.mts",
     "verify:crawl": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/crawl.mts",
     "verify:behavior": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/behavior.mts",
