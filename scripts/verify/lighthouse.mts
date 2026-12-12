@@ -55,8 +55,11 @@ try {
         if (!Number.isFinite(value)) throw new Error("LCP missing");
         a11y.push(Math.round(score * 100));
         lcp.push(value);
-        const found = JSON.stringify(lhr.audits["largest-contentful-paint-element"]?.details ?? {}).match(/"snippet":"(<[a-z0-9-]+)/);
-        lcpNodes.push(found ? found[1] : "?");
+        // Lighthouse 13 folded the old largest-contentful-paint-element audit into lcp-breakdown-insight: its list
+        // details carry the LCP element as the item of type "node".
+        const node = lhr.audits?.["lcp-breakdown-insight"]?.details?.items?.find((it: { type?: string }) => it.type === "node");
+        const found = typeof node?.snippet === "string" ? node.snippet.match(/^<[a-z0-9-]+/i) : null;
+        lcpNodes.push(found ? found[0].toLowerCase() : "?");
       } catch (e) {
         console.log(`✗ ${route}  run ${i + 1}: ${e instanceof Error ? e.message : String(e)}`);
         routeFailed = true;
