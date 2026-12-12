@@ -7,7 +7,11 @@ import { asset } from "@/lib/asset";
 import { useMediaQuery, usePrefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const hasWebGL2 = () => !!document.createElement("canvas").getContext("webgl2");
+const hasWebGL2 = () => {
+  const gl = document.createElement("canvas").getContext("webgl2");
+  gl?.getExtension("WEBGL_lose_context")?.loseContext(); // release the probe context; the engine creates its own
+  return !!gl;
+};
 
 /**
  * Static WebP by default (SSR, no-JS, < 768 px, no WebGL2, reduced motion — spec §5.4).
@@ -38,6 +42,7 @@ export function HeroVisual() {
         if (!cancelled) setMode("live");
       };
       io = new IntersectionObserver((entries) => {
+        if (cancelled) return; // an already-queued callback can still run after cleanup
         // Several entries can queue up for the box while the main thread is busy; the last one is current.
         if (entries[entries.length - 1].isIntersecting) engine.resume();
         else engine.pause();
@@ -54,12 +59,15 @@ export function HeroVisual() {
     };
   }, [reduced, wide]);
 
+  // Drop to the still in the same render that narrows the viewport or turns on reduced motion, not after cleanup.
+  const live = mode === "live" && wide && !reduced;
+
   return (
-    <div ref={boxRef} data-hero-visual data-mode={mode} data-running={running} className="relative mx-auto aspect-square w-full max-w-[560px] bg-bg">
+    <div ref={boxRef} data-hero-visual data-mode={live ? "live" : "static"} data-running={running} className="relative mx-auto aspect-square w-full max-w-[560px] bg-bg">
       {/* eslint-disable-next-line @next/next/no-img-element -- static export; hero-still.webp is 800x800 (rendered by T20) */}
       <img data-hero-still src={asset("/assets/images/hero-still.webp")} alt="" aria-hidden width={800} height={800}
-        className={cn("absolute inset-0 h-full w-full object-contain transition-opacity duration-[600ms]", mode === "live" && "opacity-0")} />
-      <canvas ref={canvasRef} aria-hidden className={cn("absolute inset-0 h-full w-full transition-opacity duration-[600ms]", mode === "live" ? "opacity-100" : "opacity-0")} />
+        className={cn("absolute inset-0 h-full w-full object-contain transition-opacity duration-[600ms]", live && "opacity-0")} />
+      <canvas ref={canvasRef} aria-hidden className={cn("absolute inset-0 h-full w-full transition-opacity duration-[600ms]", live ? "opacity-100" : "opacity-0")} />
     </div>
   );
 }
