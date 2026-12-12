@@ -63,12 +63,12 @@ export function Footer({ soundOn: soundOnProp, onSoundToggle: onSoundToggleProp,
 
       <SoundToggle on={soundOn} onToggle={handleSoundToggle} />
 
-      {/* Return — desktop only */}
+      {/* Return — logo only below lg */}
       <button
         type="button"
         onClick={onReturnHome}
         aria-label="Return to ShinyLogic"
-        className="pointer-events-auto hidden cursor-pointer items-center gap-3 rounded bg-panel-90 px-3 py-1 md:flex"
+        className="pointer-events-auto flex cursor-pointer items-center gap-3 rounded bg-panel-90 px-3 py-1"
       >
         <Logo size={28} />
         <span className="hidden font-mono text-kicker text-text-2 lg:inline">Return to ShinyLogic</span>
