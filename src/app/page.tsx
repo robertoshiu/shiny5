@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import OranoExperience from "@/components/OranoExperience";
+import { SitePage } from "@/components/site/SitePage";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -9,9 +9,5 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function Home() {
-  return (
-    <div className="present-root">
-      <OranoExperience />
-    </div>
-  );
+  return <SitePage />;
 }
