@@ -38,7 +38,7 @@ export function useArchitectureState(rootRef: RefObject<HTMLElement | null>) {
     view, setView, layer, selectLayer, module: moduleId, setModule,
     autoplay,
     flowing: visible && !reduced,
-    /** Call from onPointerDownCapture / onKeyDownCapture / onFocusCapture on the root. */
+    /** Call from onPointerDownCapture / onKeyDownCapture / onFocusCapture / onClickCapture on the root. */
     markInteracted,
   };
 }

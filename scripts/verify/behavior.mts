@@ -1,6 +1,7 @@
-// Behaviour checks for spec §10.6–§10.9 and §10.13, plus the §7.6 deck-keys-only-on-/present rule.
+// Behaviour checks for spec §10.6–§10.9 and §10.13, plus the §7.6 deck-keys-only-on-/present rule
+// and the §6.4 architecture motion controls (user decision 2026-12-13, WCAG 2.2.2).
 // Each check runs in its own Playwright context; failures are collected and reported together.
-import type { Browser, BrowserContext, Page } from "playwright-core";
+import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import { serveOut } from "./serve.mts";
 import { ORIGIN, launch } from "./lib.mts";
 
@@ -39,7 +40,15 @@ async function enterDeck(page: Page) {
   await page.locator("[data-present-counter]").waitFor({ timeout: 10000 });
 }
 
+/** Put the architecture diagram in the middle of the viewport, so it is ≥ 50 % visible (spec §6.4). */
+const centreArchitecture = (page: Page) =>
+  page.locator("[data-arch]").first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+
+const expandedLayers = (page: Page) =>
+  page.$$eval("[data-arch-layer][aria-expanded='true']", (els) => els.map((e) => e.getAttribute("data-arch-layer")));
+
 const desktop = { viewport: { width: 1440, height: 900 } };
+const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const server = await serveOut();
 const browser = await launch();
 
@@ -112,6 +121,29 @@ try {
       await page.keyboard.press("Space");
       eq("first module aria-pressed", await page.locator(`[data-arch-module='${first}']`).getAttribute("aria-pressed"), "true");
     }));
+
+  // User decision 2026-12-13: however a layer detail is opened, auto-advance stops for good.
+  const opens: Array<[string, Parameters<Browser["newContext"]>[0], (layer: Locator) => Promise<void>]> = [
+    ["1440 mouse click", desktop, (l) => l.click()],
+    ["390 touch tap", phone, (l) => l.tap()],
+    // Assistive tech and voice control can send a click with no pointer, key or focus event before it.
+    ["1440 bare click event", desktop, (l) => l.dispatchEvent("click")],
+  ];
+  for (const [how, options, open] of opens) {
+    await check(`§6.4 opening a layer detail stops autoplay for good: ${how}`, () =>
+      withContext(browser, options, async (page) => {
+        await page.goto(`${ORIGIN}/`);
+        await centreArchitecture(page);
+        await page.locator("[data-arch][data-autoplay='on']").first().waitFor({ timeout: 5000 });
+        await open(page.locator("[data-arch-layer='L4']").first());
+        eq("expanded layer after opening L4", await expandedLayers(page), ["L4"]);
+        // Back in view (opening may have scrolled), so only the interaction can keep autoplay off.
+        await centreArchitecture(page);
+        await page.waitForTimeout(6600);
+        eq("expanded layer 6.6 s later", await expandedLayers(page), ["L4"]);
+        eq("[data-arch] autoplay", await page.locator("[data-arch]").first().getAttribute("data-autoplay"), "off");
+      }));
+  }
 
   await check("§10.13 language: choice persists across routes", () =>
     withContext(browser, desktop, async (page) => {

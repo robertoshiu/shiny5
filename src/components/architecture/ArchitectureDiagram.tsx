@@ -72,6 +72,8 @@ export function ArchitectureDiagram() {
       onKeyDownCapture={s.markInteracted}
       // Tabbing in is a key press aimed at the diagram, but its keydown fires on the element focus leaves.
       onFocusCapture={s.markInteracted}
+      // Assistive tech and voice control can activate a button with a bare click (no pointer, key or focus event first).
+      onClickCapture={s.markInteracted}
       className="@container"
     >
       <div className="flex flex-col gap-6 rounded border border-line bg-surface-1 p-4 @3xl:p-8">
