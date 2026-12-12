@@ -5,19 +5,24 @@ import Camera from "./Camera";
 import Renderer from "./Renderer";
 import World from "./world/World";
 import Navigation from "./Navigation";
+import type { ExperienceOptions } from "./config";
 import { isSharedGeometry } from "./resources/objLines";
 
 /**
  * Vanilla Three.js orchestrator (imperative, not react-three-fiber).
  * Owns Sizes, Time, Scene, Camera, Renderer, World, Navigation and wires the
- * resize / tick loop. Construct with a canvas; call destroy() to tear down.
+ * resize / tick loop. Construct with a canvas and an options object (spec §8-1):
+ * /present = all deck scenes, keyboard, post-fx, viewport sizing; the hero = one
+ * scene, no keyboard, no post-fx, element sizing. Call destroy() to tear down.
  *
  * The React chrome drives + observes slide state through `goTo`/`next`/`prev`,
  * the `currentIndex` getter, and the `onChange` callback. enterFocus/exitFocus
- * and openMenu/closeMenu expose the focus + menu transitions.
+ * and openMenu/closeMenu expose the focus + menu transitions. pause()/resume()
+ * stop and restart the requestAnimationFrame loop itself.
  */
 export default class Experience {
   canvas: HTMLCanvasElement;
+  options: ExperienceOptions;
   sizes: Sizes;
   time: Time;
   scene: THREE.Scene;
@@ -35,6 +40,9 @@ export default class Experience {
   /** Fired once when those critical assets have settled (loaded or failed). */
   onLoaded: (() => void) | null = null;
 
+  /** Fired on Esc while the detail panel or the index overlay is open (/present wires it to close them). */
+  onEscape: (() => void) | null = null;
+
   /** While true, tick still advances camera/world state but skips the GPU draw.
       Used while the opaque hero landing fully covers the canvas. */
   renderPaused = false;
@@ -42,18 +50,19 @@ export default class Experience {
   private offResize: () => void;
   private offTick: () => void;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, options: ExperienceOptions) {
     // Disable color management so authored hex colors map 1:1 (matches r95 build).
     THREE.ColorManagement.enabled = false;
 
     this.canvas = canvas;
-    this.sizes = new Sizes();
+    this.options = options;
+    this.sizes = new Sizes(options.sizing === "element" ? canvas.parentElement : null);
     this.time = new Time();
     this.scene = new THREE.Scene();
     this.camera = new Camera(this);
     this.renderer = new Renderer(this);
     this.world = new World(this);
-    this.navigation = new Navigation(this);
+    this.navigation = new Navigation(this, options.keyboard);
 
     // Callers assign onProgress/onLoaded right after construction; loads are all
     // async, so nothing can have been reported before this point.
@@ -64,7 +73,7 @@ export default class Experience {
     this.offTick = this.time.on("tick", () => this.update());
   }
 
-  /** Active slide index (0..3). */
+  /** Active slide index (0..scenes-1). */
   get currentIndex(): number {
     return this.navigation.currentIndex;
   }
@@ -110,6 +119,19 @@ export default class Experience {
 
   closeMenu(): void {
     this.navigation.closeMenu();
+  }
+
+  /** Stop the requestAnimationFrame loop entirely (hero off-screen, spec §8-7). */
+  pause(): void {
+    this.time.stop();
+  }
+
+  resume(): void {
+    this.time.start();
+  }
+
+  get running(): boolean {
+    return this.time.running;
   }
 
   private resize(): void {

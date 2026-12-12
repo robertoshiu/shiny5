@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createParticlesMaterial } from "../materials/particlesMaterial";
 
 /**
- * Global floating yellow dust (SCENE_SPEC §7e). 1000 THREE.Points with
+ * Global floating gold dust (SCENE_SPEC §7e). 1000 THREE.Points with
  * positions x = 20*(rand-0.5), y = 10*rand - 8, z = 220*rand - 5.
  * Wind drift + sine bob handled in the vertex shader.
  */

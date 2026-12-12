@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { SLIDES } from "@/experience/config";
+import { SECTIONS, type Section } from "@/content/sections";
 import { asset } from "@/lib/asset";
+import { color, withAlpha } from "@/theme";
 
 interface CircularMenuProps {
   onSelect: (index: number) => void;
@@ -10,17 +11,17 @@ interface CircularMenuProps {
 }
 
 interface MenuRowProps {
-  slide: (typeof SLIDES)[number];
+  section: Section;
   onSelect: (index: number) => void;
 }
 
-function MenuRow({ slide, onSelect }: MenuRowProps) {
+function MenuRow({ section, onSelect }: MenuRowProps) {
   const [hovered, setHovered] = useState(false);
 
   return (
     <li>
       <button
-        onClick={() => onSelect(slide.index)}
+        onClick={() => onSelect(section.order - 1)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         style={{
@@ -37,7 +38,7 @@ function MenuRow({ slide, onSelect }: MenuRowProps) {
           pointerEvents: "auto",
           outline: "none",
         }}
-        aria-label={`Go to ${slide.title}`}
+        aria-label={`Go to ${section.kicker}`}
       >
         {/* Experience title — large grey caps, brightens on hover */}
         <span
@@ -47,12 +48,12 @@ function MenuRow({ slide, onSelect }: MenuRowProps) {
             fontSize: "clamp(36px, 4.5vw, 72px)",
             letterSpacing: "0.12em",
             textTransform: "uppercase",
-            color: hovered ? "#cfcfcf" : "#4a4a4a",
+            color: hovered ? color.text : color["text-3"],
             transition: "color 0.25s ease",
             lineHeight: 1,
           }}
         >
-          {slide.title}
+          {section.kicker}
         </span>
 
         {/* Yellow index number */}
@@ -62,12 +63,12 @@ function MenuRow({ slide, onSelect }: MenuRowProps) {
             fontWeight: 500,
             fontSize: "clamp(14px, 1.4vw, 22px)",
             letterSpacing: "0.2em",
-            color: "#ffe600",
+            color: color.gold,
             lineHeight: 1,
             minWidth: "2.5ch",
           }}
         >
-          {String(slide.index + 1).padStart(2, "0")}
+          {String(section.order).padStart(2, "0")}
         </span>
       </button>
     </li>
@@ -92,7 +93,7 @@ export function CircularMenu({ onSelect, onClose }: CircularMenuProps) {
         style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(5,7,15,0.2)",
+          background: withAlpha(color.bg, 0.2),
         }}
       />
 
@@ -130,8 +131,8 @@ export function CircularMenu({ onSelect, onClose }: CircularMenuProps) {
             flexDirection: "column",
           }}
         >
-          {SLIDES.map((slide) => (
-            <MenuRow key={slide.slug} slide={slide} onSelect={onSelect} />
+          {SECTIONS.map((section) => (
+            <MenuRow key={section.id} section={section} onSelect={onSelect} />
           ))}
         </ul>
       </div>

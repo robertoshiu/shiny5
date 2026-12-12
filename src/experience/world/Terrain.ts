@@ -9,7 +9,7 @@ import { createTerrainMaterial } from "../materials/terrainMaterial";
  * laid flat (rotation.x = -PI/2) at y = 0. Per-vertex attributes:
  *   guv (0..1 grid uv), noise, edgeRandom, edgeScafoldingRandom, edgeCenter.
  * Elevation comes from terrain-texture.r, alpha from terrain-texture.g, and the
- * focus region tints toward yellow.
+ * focus region tints toward gold.
  *
  * edgeCenter is set equal to the vertex position so the (unused-at-rest) edge
  * scale-in term resolves to zero — the static look depends only on guv + texture.

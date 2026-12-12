@@ -1,5 +1,4 @@
 import type Experience from "../Experience";
-import { SLIDES } from "../config";
 import LoadTracker from "../resources/LoadTracker";
 import Particles from "./Particles";
 import { terrainTextureReady } from "./Terrain";
@@ -12,8 +11,9 @@ const TERRAIN_TEXTURE_WEIGHT = 240_000;
 const PREFETCH_DELAY_MS = 1500;
 
 /**
- * Owns the world contents: the 7 slide scenes laid out in a row (each owns its
- * own terrain, offset by index*60 along Z) plus the global floating particles.
+ * Owns the world contents: one scene per options.scenes row, laid out in a row (each
+ * owns its own terrain, offset by row*60 along Z) plus the global floating particles.
+ * The hero passes a single scene = a single terrain (spec §8-7).
  * Only the active scene reveals its models / brightens its terrain.
  * Drives per-tick uniforms (uTime) off Time.elapsed (ms).
  *
@@ -35,8 +35,8 @@ export default class World {
 
   constructor(experience: Experience) {
     const { scene } = experience;
-    // One generic scene per slide; ensureLoaded() runs build() after construction.
-    this.scenes = SLIDES.map((slide) => new BaseScene(scene, slide));
+    // One generic scene per row; ensureLoaded() runs build() after construction.
+    this.scenes = experience.options.scenes.map((cfg, row) => new BaseScene(scene, cfg, row));
     this.particles = new Particles(scene);
 
     // Register the whole critical set synchronously, before anything can report:

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type Experience from "@/experience/Experience";
 import ExperienceCanvas from "./ExperienceCanvas";
 import { setLang as storeLang, useLang } from "@/lib/lang";
-import { SLIDES, HEADER_LABEL, HEADER_LABEL_EN, MENU_LABEL, MENU_LABEL_EN } from "@/experience/config";
+import { SCENES, type ExperienceOptions } from "@/experience/config";
 import { HeroLanding } from "./chrome/HeroLanding";
 import { Header } from "./chrome/Header";
 import { Counter } from "./chrome/Counter";
@@ -18,9 +18,16 @@ import { useAudio } from "./chrome/audio/useAudio";
 import { InspectPanel } from "./chrome/InspectPanel";
 import { HomeBackdrop } from "./chrome/HomeBackdrop";
 import { DETAILS } from "@/content/details";
-import { SECTIONS } from "@/content/sections";
+import { SECTIONS, deckKicker } from "@/content/sections";
+import { UI } from "@/content/site";
 
-const TOTAL = SLIDES.length; // 4
+const DECK_OPTIONS: ExperienceOptions = {
+  scenes: SECTIONS.map((s) => SCENES[s.deckModel]),
+  keyboard: true,
+  postFx: true,
+  sizing: "viewport",
+};
+const TOTAL = SECTIONS.length;
 
 /**
  * Top-level interactive composite for the Orano "Innovation Slider".
@@ -159,13 +166,13 @@ export default function OranoExperience() {
 
   const toggleSound = useCallback(() => setSoundOn((on) => !on), []);
 
-  const slide = SLIDES[slideIndex];
-  const detail = DETAILS[SECTIONS[slideIndex].id];
+  const section = SECTIONS[slideIndex];
+  const detail = DETAILS[section.id];
 
   return (
     <>
       {/* WebGL world — fixed inset-0 z-0, behind everything */}
-      <ExperienceCanvas onReady={handleReady} />
+      <ExperienceCanvas options={DECK_OPTIONS} onReady={handleReady} />
 
       {/* Home (Forge) cleanroom backdrop — two-layer parallax under the HUD so
           the yellow wireframe cluster tool floats inside a real yellow-bay
@@ -208,10 +215,10 @@ export default function OranoExperience() {
                   }}
                 >
                   {/* key forces remount → the glitch reveal replays per slide */}
-                  <GlitchTitle key={slideIndex} title={slide.title} />
+                  <GlitchTitle key={slideIndex} title={section.kicker} />
                   <Description
-                    text={lang === "中" ? slide.description : slide.descriptionEn}
-                    kicker={slide.kicker}
+                    text={lang === "中" ? section.title.zh : section.title.en || section.title.zh}
+                    kicker={deckKicker(section)}
                   />
                 </div>
 
@@ -259,8 +266,8 @@ export default function OranoExperience() {
               menuOpen={menuOpen}
               onOpenMenu={openMenu}
               onCloseMenu={closeMenu}
-              headerLabel={lang === "中" ? HEADER_LABEL : HEADER_LABEL_EN}
-              menuLabel={lang === "中" ? MENU_LABEL : MENU_LABEL_EN}
+              headerLabel={lang === "中" ? UI.presentTagline.zh : UI.presentTagline.en}
+              menuLabel={lang === "中" ? UI.presentMenuLabel.zh : UI.presentMenuLabel.en}
               hideLabel={focused}
             />
           </div>
