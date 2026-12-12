@@ -257,18 +257,18 @@ T19 需要 T18＋T9。
 | D1 | **8 Gate 各自的名稱與所屬階段**（ShinyLogic 所有） | T13-B | **BLOCKED**。依 §11 預設：時間軸只畫四階段；在 8 Gate 內容到位前，不產生任何 Gate 名稱，交付區段只顯示既有的「8 道 Gate 把關」治理說明（about 第 3 節）與 stats 的「8 Gate」。內容到位後執行 T13-B。 |
 | D2 | Noto Sans TC 原始 OTF 來源 | T2 | **已決定（使用者 2026-12-12）**：從 Google 官方 `notofonts/noto-cjk` 最新 Sans 版本（撰寫時為 `Sans2.004`）只下載 3 個檔：SubsetOTF/TC 的 Regular（400）、Bold（700）與授權檔（OFL）。下載失敗時改複製本機 `C:/Windows/Fonts/NotoSansTC-{Regular,Bold}.otf`。來源網址、版本、授權記在 `media-src/README.md`。 |
 | D3 | 新增 devDependencies 與瀏覽器 | T0 | **已決定（使用者 2026-12-12）**：核准 6 個 npm devDependencies，以 `playwright-core` 取代 `playwright`。**不核准**下載 Playwright Chromium：計畫中不得執行任何 `npx playwright install`。Playwright 以 `channel: "chrome"`、Lighthouse 以 chrome-launcher 使用系統已安裝的 Google Chrome。 |
-| D4 | 新 UI 字串（`site.ts`、`sections.ts` 的 `title.en`／`navLabel.en`） | T3 | 規格只給中文 UI 字串，未提供英文。本計畫填入〔預設〕英文並標註，待使用者確認；若使用者要求，可改為空字串（顯示中文，符合 §5.5「`en` 為空時沿用 `zh`」）。另有 3 個規格沒寫、但無障礙與操作回饋需要的中文字串，同樣標〔預設〕：`主要導覽`（nav 的 aria-label）、`語言`（語言切換群組的 aria-label）、`已複製`（複製 email 後的提示）。 |
-| D5 | `Layer.short`（圖框副標）的來源 | T3 | 規格未指定來源。預設：取 about 第 2 節該層前兩個元件，以「 · 」連接（不新增文案）。 |
-| D6 | home 第 2 節六層長描述 | T3 | `Layer` 沒有對應欄位；與 solutions 第 4 節、about 第 2 節重複。預設：去重時捨棄。 |
-| D7 | 退役色出現在 `docs/MEDIA-PROMPTS.md`（既有生成提示詞紀錄） | T1、T24 | §10.11「任何地方」與「`docs/research/` 不在此限」之間未涵蓋此檔。預設：視同歷史紀錄，與 `DESIGN.md`、`docs/superpowers/**`（規則本身需列出退役色）一起豁免；待使用者決定是否改寫。 |
+| D4 | 新 UI 字串（`site.ts`、`sections.ts` 的 `title.en`／`navLabel.en`） | T3 | 規格只給中文 UI 字串，未提供英文。本計畫填入〔預設〕英文並標註，待使用者確認；若使用者要求，可改為空字串（顯示中文，符合 §5.5「`en` 為空時沿用 `zh`」）。另有 3 個規格沒寫、但無障礙與操作回饋需要的中文字串，同樣標〔預設〕：`主要導覽`（nav 的 aria-label）、`語言`（語言切換群組的 aria-label）、`已複製`（複製 email 後的提示）。 **已接受（使用者 2026-12-13）** |
+| D5 | `Layer.short`（圖框副標）的來源 | T3 | 規格未指定來源。預設：取 about 第 2 節該層前兩個元件，以「 · 」連接（不新增文案）。 **已接受（使用者 2026-12-13）** |
+| D6 | home 第 2 節六層長描述 | T3 | `Layer` 沒有對應欄位；與 solutions 第 4 節、about 第 2 節重複。預設：去重時捨棄。 **已接受（使用者 2026-12-13）** |
+| D7 | 退役色出現在 `docs/MEDIA-PROMPTS.md`（既有生成提示詞紀錄） | T1、T24 | §10.11「任何地方」與「`docs/research/` 不在此限」之間未涵蓋此檔。預設：視同歷史紀錄，與 `DESIGN.md`、`docs/superpowers/**`（規則本身需列出退役色）一起豁免；待使用者決定是否改寫。 **已接受（使用者 2026-12-13）** |
 | D8 | technology「等保 2.0 三級」說明文字含「三級認證」 | T3、T14 | **已決定（使用者 2026-12-12）**：措辭改為「對齊中國網路安全等級保護 2.0 三級」（en：aligned with MLPS 2.0 Level 3）。這是本次唯一核准的文案修改，由 T3 執行（確切的前後字串見 T3 對應表）。網站徽章列依 §5.3 只顯示標準名稱。 |
-| D9 | 第 4 張投影片的 kicker 英文 | T3 | 其他 6 張沿用現有英文動詞；第 4 張無對應動詞。預設用現有 kicker 中的 `OUTCOMES`。 |
-| D10 | `mailto:` 主旨格式 | T15 | 規格只給「建置規劃｜貴廠名稱」一例。預設：建置規劃／技術諮詢／供應商協調用「類型｜貴廠名稱」；招募、媒體只用「類型」。 |
-| D11 | 手機 Header 內容 | T8 | 規格未定。預設：手機只顯示 logo＋語言切換；錨點導覽、簡報模式、諮詢按鈕在手機隱藏（諮詢由固定底欄提供，簡報模式在 Footer）。**已決定（使用者 2026-12-13）**：手機加入選單（取代上述〔預設〕「logo＋語言切換」）：選單按鈕開啟全螢幕清單（四個錨點、簡報模式、招募頁）。 |
-| D12 | 第 4 張投影片卡面的「2–3 個大數字」 | T3 | 預設 `rto`、`slo`、`yield`。 |
-| D13 | careers「文化數字」與成果數字重複（`8 Gates`／`100%`） | T3 | 依 §10.5 去重：careers 改引用 stats 的 `gates`、`archive`（標籤會變成成果區的版本），其他 3 個文化數字移入 `stats.ts`。 |
-| D14 | `text-3` 調為 `#7D8497`（§4.1.2 標〔預設，需使用者確認〕） | T1 | 依規格採用 `#7D8497`。 |
-| D15 | 區段內距「桌機 96–128px」與間距階最大 96 不一致 | T8 | 採 96px（`md:py-24`），兩條規則都滿足。 |
+| D9 | 第 4 張投影片的 kicker 英文 | T3 | 其他 6 張沿用現有英文動詞；第 4 張無對應動詞。預設用現有 kicker 中的 `OUTCOMES`。 **已接受（使用者 2026-12-13）** |
+| D10 | `mailto:` 主旨格式 | T15 | 規格只給「建置規劃｜貴廠名稱」一例。預設：建置規劃／技術諮詢／供應商協調用「類型｜貴廠名稱」；招募、媒體只用「類型」。 **已接受（使用者 2026-12-13）** |
+| D11 | 手機 Header 內容 | T8 | 規格未定。預設：手機只顯示 logo＋語言切換；錨點導覽、簡報模式、諮詢按鈕在手機隱藏（諮詢由固定底欄提供，簡報模式在 Footer）。**已決定（使用者 2026-12-13）**：手機加入選單（取代上述〔預設〕「logo＋語言切換」）：選單按鈕開啟全螢幕清單（四個錨點、簡報模式、招募頁）。新增的手機選單字串「選單」／「關閉選單」（Menu／Close menu）亦由使用者 2026-12-13 接受。 |
+| D12 | 第 4 張投影片卡面的「2–3 個大數字」 | T3 | 預設 `rto`、`slo`、`yield`。 **已接受（使用者 2026-12-13）** |
+| D13 | careers「文化數字」與成果數字重複（`8 Gates`／`100%`） | T3 | 依 §10.5 去重：careers 改引用 stats 的 `gates`、`archive`（標籤會變成成果區的版本），其他 3 個文化數字移入 `stats.ts`。 **已接受（使用者 2026-12-13）** |
+| D14 | `text-3` 調為 `#7D8497`（§4.1.2 標〔預設，需使用者確認〕） | T1 | 依規格採用 `#7D8497`。 **已接受（使用者 2026-12-13）** |
+| D15 | 區段內距「桌機 96–128px」與間距階最大 96 不一致 | T8 | 採 96px（`md:py-24`），兩條規則都滿足。 **已接受（使用者 2026-12-13）** |
 | D16 | 子集大小門檻：§4.2.1 寫「> 250 KB 警告」，§10.10 寫「≤ 200 KB」 | T2、T7、T25 | **已決定（2026-12-12 審查）**：任一字重 > 200 KB 即失敗——`gen:fonts`（因此 `prebuild`／build）與 `check:fonts`（因此 `npm run check`／CI）都以 exit 1 結束。 |
 
 **風險（確實重要者）**
@@ -3655,7 +3655,7 @@ export function SlideFace({ section }: { section: Section }) {
 
 - `Counter.tsx`：輸出 `` `${pad(current + 1)} / ${pad(total)}` ``（§7.5：`07 / 07`），`data-present-counter`，外層 `rounded bg-panel-90 px-3 py-2 font-mono text-kicker text-text-2`；刪除 hachure。
 - `Header.tsx`：左上 tagline 放進 `bg-panel-90` 小面板（`text-small text-text`）；右上按鈕 `data-present-index-trigger`（`UI.presentMenuLabel`＋三橫線 icon，icon 用 `currentColor`）；刪除黃色短條與 `fill="white"`。
-- `Footer.tsx`：語言切換改用 `@/components/site/LangToggle`；聲音波形用 `bg-gold`／`bg-line-strong`；「Return to ShinyLogic」與 logo 字樣放進 `bg-panel-90` 面板；`Logo` 已是金屬透明版（T5）。
+- `Footer.tsx`：語言切換改用 `@/components/site/LangToggle`；聲音波形用 `bg-gold`／`bg-line-strong`；「Return to ShinyLogic」與 logo 字樣放進 `bg-panel-90` 面板；`Logo` 已是金屬透明版（T5）。**使用者 2026-12-13 決定**：HUD 的「Return to ShinyLogic」（logo＋文字）改為連到網站首頁 `/`（含 basePath），不再回到 deck 的 landing 畫面。
 - `EnterButton.tsx`：`buttonClass("primary")`，`data-present-inspect`；**第 1 張（hero）沒有近觀時不渲染**（§7.4「—」）。
 - `NavArrows.tsx`：icon 改 `currentColor`、`text-text`，按鈕底 `bg-panel-90`。
 - `globals.css` chrome 區塊：刪除 `chrome-hachure`、`chrome-letter-reveal`、`chrome-rgb-red-reveal`、`chrome-rgb-green-reveal`、`chrome-loader-glow`；保留 `chrome-bar-wave`、`chrome-loader-sweep`。
@@ -3787,9 +3787,10 @@ git status --porcelain src/app/theme.css src/fonts/generated   # §10.10、§10.
 | 12 | 兩種 basePath 下每個路由與資產皆 200 | `verify:basepath` ✓ |
 | 13 | 切換後 `<html lang>` 立即更新、跨路由保留 | `verify:behavior` 語言項 |
 | 手機選單（D11，2026-12-13） | 390px 開啟選單無重疊、無水平捲動；鍵盤可操作（Tab 焦點限制在選單內、Esc 關閉、焦點回到選單按鈕）；點錨點關閉並捲至區段 | 開啟狀態截圖；人工或 Playwright 鍵盤檢查 |
+| 架構圖動態控制（2026-12-13） | 開啟任一層詳情後不再自動切換（390 與 1440）；暫停／播放按鈕可見、可用鍵盤操作，aria-label 隨語言切換；減少動態下無動畫、不顯示按鈕 | `verify:behavior` |
 
 - [ ] **Step 3：修正迴圈**：任何一條失敗 → 依 `superpowers:systematic-debugging` 找根因 → 派發修正 → 重跑該條與 Step 1 全部。LCP 不達標時依 R1 的順序嘗試；仍不達標則停下，請使用者決定。
-- [ ] **Step 4：使用者確認點彙整**：logo（T5）、8 張線稿（T10）、首屏靜態圖（T20）、§4 中仍為〔預設〕的 D4–D7、D9–D15（D1 阻塞；D2、D3、D8、D16 已決定）。全部確認後才進入合併。
+- [ ] **Step 4：使用者確認點彙整**：logo（T5）、8 張線稿（T10）、首屏靜態圖（T20）、§4 中仍為〔預設〕的 D4–D7、D9–D15（D1 阻塞；D2、D3、D8、D16 已決定）。D4–D7、D9–D15 已於 2026-12-13 由使用者接受。全部確認後才進入合併。
 - [ ] **Step 5：Codex 審查**：主循環以 `/codex:review` 審 `master...redesign` 全部差異，以 `/codex:adversarial-review` 做對抗審查；採納的修正回到 Step 3。
 - [ ] **Step 6：交付**：主循環依 `superpowers:finishing-a-development-branch` 決定合併方式（§7.1：合併回 `master` 後由現有 GitHub Actions 部署）。
 
