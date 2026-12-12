@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { HEADER_NAV, SECTION_BY_ID } from "@/content/sections";
 import { SITE_NAME, UI } from "@/content/site";
 import { T, useT } from "@/lib/lang";
+import { useMediaQuery } from "@/lib/motion";
 import { LangToggle } from "./LangToggle";
 
 const FOCUSABLE = "a[href], button:not([disabled])";
@@ -17,6 +19,12 @@ const ROW = "block border-b border-line py-4 transition-colors duration-200 ease
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const t = useT();
+  const pathname = usePathname();
+  const [seenPath, setSeenPath] = useState(pathname);
+  const desktop = useMediaQuery("(min-width: 768px)");
+  // Close on route change (e.g. Back) and when the viewport reaches md+, where the overlay is hidden.
+  if (pathname !== seenPath) { setSeenPath(pathname); setOpen(false); }
+  if (desktop && open) setOpen(false);
   const id = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
