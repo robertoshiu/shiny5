@@ -125,8 +125,12 @@ export const SCENES: Record<DeckModel, SceneConfig> = {
   vacuum_chamber: deckScene("vacuum_chamber", 75, { targetSize: 12 }),
 };
 
-/** Hero (scroll site, spec §5.3-1): the cluster tool alone. T19 tunes `camera` for the square hero box. */
-export const HERO_SCENE: SceneConfig = { ...SCENES.cluster_tool, cameraPortrait: undefined };
+// Square hero box, tuned at 1440×900: three-quarter view (two faces), tool centred with its edges within ±0.78 of
+// the frame (NDC), so the cursor parallax never crops it. focus = unfocus: the hero never enters the close-up.
+const HERO_CAMERA: CameraState = { pos: [0.719, 2.608, -6.018], rot: [-0.5, 2.5, 0], pan: [0.06, 0.04] };
+
+/** Hero (scroll site, spec §5.3-1): the cluster tool alone, camera framed for the square hero box. */
+export const HERO_SCENE: SceneConfig = { ...SCENES.cluster_tool, camera: { unfocus: HERO_CAMERA, focus: HERO_CAMERA }, cameraPortrait: undefined };
 
 /** Terrain focus point for scene row i: the tool's world position (container (0,2,-5) + row offset). */
 export const focalFor = (row: number): Vec3 => [0, 2, row * WORLD.distanceBetween - 5];
