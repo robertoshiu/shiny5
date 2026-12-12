@@ -22,6 +22,10 @@ const ALPHA_FLOOR = 0.06;
 const ALPHA_GAIN = 1.8;
 /** Flat mask: any pixel at least this far from white (0-1) counts as mark, so pale highlights do not punch holes. */
 const MASK_DIST = 0.16;
+/** Morphological close radius (px) that fills streaks and the notch at the centre of the X. */
+const CLOSE_RADIUS = 4;
+/** Gaussian sigma (px) used to smooth the mask edges before tracing. */
+const SMOOTH_SIGMA = 3;
 
 const { data, info } = await sharp(root("media-src/logo.png"))
   .extract(MARK)
@@ -47,21 +51,64 @@ await sharp(rgba, { raw: { width, height, channels: 4 } })
   .webp({ quality: 90, alphaQuality: 100 })
   .toFile(root("public/assets/images/logo-metal.webp"));
 
-// 2. Flat SVG path: gold -> black, rest -> white, traced with potrace.
-const mask = Buffer.alloc(width * height);
-for (let p = 0; p < width * height; p++) {
-  const r = data[p * 3], g = data[p * 3 + 1], b = data[p * 3 + 2];
-  const dist = Math.max(255 - r, 255 - g, 255 - b) / 255;
-  mask[p] = isGold(r, g, b) || dist > MASK_DIST ? 0 : 255;
+// 2. Flat SVG path: the letters are fully solid. Foreground mask (padded with background so the
+//    mark touching the crop edge behaves like free space) -> close small gaps (dilate then erode)
+//    -> fill enclosed holes -> crop back -> smooth edges (blur + threshold) -> potrace.
+const PAD = 24;
+const pw = width + 2 * PAD;
+const ph = height + 2 * PAD;
+const fg = new Uint8Array(pw * ph);
+for (let y = 0; y < height; y++)
+  for (let x = 0; x < width; x++) {
+    const p = y * width + x;
+    const r = data[p * 3], g = data[p * 3 + 1], b = data[p * 3 + 2];
+    const dist = Math.max(255 - r, 255 - g, 255 - b) / 255;
+    fg[(y + PAD) * pw + x + PAD] = isGold(r, g, b) || dist > MASK_DIST ? 255 : 0;
+  }
+/** Separable square max (dilate) or min (erode) filter, radius r, on a pw x ph 0/255 mask. */
+function morph(src: Uint8Array, r: number, pick: (a: number, b: number) => number): Uint8Array {
+  const tmp = new Uint8Array(src.length);
+  const out = new Uint8Array(src.length);
+  const init = pick === Math.max ? 0 : 255;
+  for (let y = 0; y < ph; y++)
+    for (let x = 0; x < pw; x++) {
+      let v = init;
+      for (let k = Math.max(0, x - r); k <= Math.min(pw - 1, x + r); k++) v = pick(v, src[y * pw + k]);
+      tmp[y * pw + x] = v;
+    }
+  for (let y = 0; y < ph; y++)
+    for (let x = 0; x < pw; x++) {
+      let v = init;
+      for (let k = Math.max(0, y - r); k <= Math.min(ph - 1, y + r); k++) v = pick(v, tmp[k * pw + x]);
+      out[y * pw + x] = v;
+    }
+  return out;
 }
-// Close pinholes and smooth jaggies: blur then re-threshold.
-const maskPng = await sharp(mask, { raw: { width, height, channels: 1 } })
-  .blur(2.5)
+const closed = morph(morph(fg, CLOSE_RADIUS, Math.max), CLOSE_RADIUS, Math.min);
+// Fill holes: flood the background from the border; whatever it cannot reach is interior.
+const outside = new Uint8Array(pw * ph);
+const stack: number[] = [0];
+outside[0] = 1;
+while (stack.length) {
+  const p = stack.pop()!;
+  const x = p % pw, y = (p - x) / pw;
+  for (const q of [x > 0 ? p - 1 : -1, x < pw - 1 ? p + 1 : -1, y > 0 ? p - pw : -1, y < ph - 1 ? p + pw : -1]) {
+    if (q >= 0 && closed[q] < 128 && !outside[q]) {
+      outside[q] = 1;
+      stack.push(q);
+    }
+  }
+}
+const solid = Buffer.alloc(width * height);
+for (let y = 0; y < height; y++)
+  for (let x = 0; x < width; x++) solid[y * width + x] = outside[(y + PAD) * pw + x + PAD] ? 255 : 0; // potrace: black = mark
+const maskPng = await sharp(solid, { raw: { width, height, channels: 1 } })
+  .blur(SMOOTH_SIGMA)
   .threshold(128)
   .png()
   .toBuffer();
 const svg = await new Promise<string>((resolve, reject) =>
-  potrace.trace(maskPng, { threshold: 128, turdSize: 20, optTolerance: 0.4 }, (err: Error | null, out: string) =>
+  potrace.trace(maskPng, { threshold: 128, turdSize: 200, optTolerance: 0.4 }, (err: Error | null, out: string) =>
     err ? reject(err) : resolve(out),
   ),
 );
@@ -78,7 +125,7 @@ export function LogoMark({ title, ...props }: SVGProps<SVGSVGElement> & { title?
   return (
     <svg viewBox="${viewBox}" fill="currentColor" role={title ? "img" : undefined} aria-hidden={title ? undefined : true} focusable="false" {...props}>
       {title && <title>{title}</title>}
-      <path fillRule="evenodd" d="${pathD}" />
+      <path d="${pathD}" />
     </svg>
   );
 }
@@ -92,7 +139,7 @@ const [, , vw, vh] = viewBox.split(/\s+/).map(Number);
 const scale = Math.min(inner / vw, inner / vh);
 const tx = (SIZE - vw * scale) / 2;
 const ty = (SIZE - vh * scale) / 2;
-const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}"><g transform="translate(${tx} ${ty}) scale(${scale})"><path fill="${color.gold}" fill-rule="evenodd" d="${pathD}"/></g></svg>`;
+const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}"><g transform="translate(${tx} ${ty}) scale(${scale})"><path fill="${color.gold}" d="${pathD}"/></g></svg>`;
 await sharp(Buffer.from(iconSvg)).png().toFile(root("src/app/icon.png"));
 
 console.log("MARK", MARK, "viewBox", viewBox);
