@@ -55,30 +55,48 @@ function InspectVideo({ src, poster, alt }: { src: string; poster?: string; alt:
 type Lang = "中" | "EN";
 
 function TableBlock({ block, lang }: { block: Extract<DetailBlock, { kind: "table" }>; lang: Lang }) {
+  // Container query: a real table when the panel is wide, stacked row blocks below @xl.
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-small">
-        <thead>
-          <tr>
-            {block.columns.map((col, i) => (
-              <th key={i} className="whitespace-nowrap border-b border-line-strong px-3 py-2 font-bold text-text">
-                {tStr(col, lang)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {block.rows.map((row, ri) => (
-            <tr key={ri}>
-              {row.map((cell, ci) => (
-                <td key={ci} className="border-b border-line px-3 py-2 align-top text-text-2">
-                  {tStr(cell, lang)}
-                </td>
+    <div className="@container">
+      <div className="hidden overflow-x-auto @xl:block">
+        <table className="w-full border-collapse text-left text-small">
+          <thead>
+            <tr>
+              {block.columns.map((col, i) => (
+                <th key={i} className="whitespace-nowrap border-b border-line-strong px-3 py-2 font-bold text-text">
+                  {tStr(col, lang)}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {block.rows.map((row, ri) => (
+              <tr key={ri}>
+                {row.map((cell, ci) => (
+                  <td key={ci} className="border-b border-line px-3 py-2 align-top text-text-2">
+                    {tStr(cell, lang)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="m-0 list-none p-0 @xl:hidden">
+        {block.rows.map((row, ri) => (
+          <li key={ri} className="border-b border-line py-3">
+            <div className="text-small font-bold text-text">{tStr(row[0], lang)}</div>
+            <dl className="m-0 mt-2 flex flex-col gap-2">
+              {row.slice(1).map((cell, ci) => (
+                <div key={ci}>
+                  <dt className="font-mono text-caption text-text-2">{tStr(block.columns[ci + 1], lang)}</dt>
+                  <dd className="m-0 text-small text-text-2">{tStr(cell, lang)}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
