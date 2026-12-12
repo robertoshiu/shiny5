@@ -1,0 +1,175 @@
+// Behaviour checks for spec §10.6–§10.9 and §10.13, plus the §7.6 deck-keys-only-on-/present rule.
+// Each check runs in its own Playwright context; failures are collected and reported together.
+import type { Browser, BrowserContext, Page } from "playwright-core";
+import { serveOut } from "./serve.mts";
+import { ORIGIN, launch } from "./lib.mts";
+
+const failures: string[] = [];
+const eq = (what: string, got: unknown, want: unknown) => {
+  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+};
+const ok = (what: string, cond: boolean) => {
+  if (!cond) throw new Error(what);
+};
+
+async function check(name: string, fn: () => Promise<void>) {
+  try {
+    await fn();
+    console.log(`✓ ${name}`);
+  } catch (e) {
+    failures.push(name);
+    console.log(`✗ ${name}\n    ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`);
+  }
+}
+
+async function withContext(browser: Browser, options: Parameters<Browser["newContext"]>[0], fn: (page: Page, ctx: BrowserContext) => Promise<void>) {
+  const ctx = await browser.newContext(options);
+  try {
+    await fn(await ctx.newPage(), ctx);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/** Enter the deck from the preload screen. */
+async function enterDeck(page: Page) {
+  const enter = page.locator("[data-present-enter]:not([disabled])");
+  await enter.waitFor({ timeout: 20000 });
+  await enter.click();
+  await page.locator("[data-present-counter]").waitFor({ timeout: 10000 });
+}
+
+const desktop = { viewport: { width: 1440, height: 900 } };
+const server = await serveOut();
+const browser = await launch();
+
+try {
+  await check("§10.7 JS disabled: headline, CTA and subtitle are present", () =>
+    withContext(browser, { javaScriptEnabled: false }, async (page) => {
+      const { HERO } = await import("../../src/content/hero.ts");
+      await page.goto(`${ORIGIN}/`);
+      eq("h1 text", (await page.locator("h1").first().innerText()).replace(/\s+/g, ""), HERO.headline.zh.replace(/\s+/g, ""));
+      const cta = page.locator("#hero-cta a");
+      ok("#hero-cta has at least one link", (await cta.count()) >= 1);
+      ok("#hero-cta link visible", await cta.first().isVisible());
+      ok("subtitle visible", await page.getByText(HERO.subtitle.zh, { exact: true }).first().isVisible());
+    }));
+
+  await check("§10.8 reduced motion: static hero, no .glb, architecture idle, reveals settled", () =>
+    withContext(browser, { ...desktop, reducedMotion: "reduce" }, async (page) => {
+      const glb: string[] = [];
+      page.on("request", (r) => { if (/\.glb(\?|$)/.test(r.url())) glb.push(r.url()); });
+      await page.goto(`${ORIGIN}/`);
+      const activeLayers = () => page.$$eval("[data-arch-layer][aria-pressed='true']", (els) => els.map((e) => e.getAttribute("data-arch-layer")));
+      eq("[data-hero-visual] mode", await page.locator("[data-hero-visual]").first().getAttribute("data-mode"), "static");
+      eq("[data-arch] autoplay", await page.locator("[data-arch]").first().getAttribute("data-autoplay"), "off");
+      const before = await activeLayers();
+      await page.waitForTimeout(7000);
+      eq("active architecture layer after 7s", await activeLayers(), before);
+      eq("[data-hero-visual] mode after 7s", await page.locator("[data-hero-visual]").first().getAttribute("data-mode"), "static");
+      eq(".glb requests", glb, []);
+      const playing = await page.$$eval("[data-arch-flow]", (els) => els.map((e) => e.getAttribute("data-playing")));
+      ok("every [data-arch-flow] has data-playing=false", playing.every((p) => p === "false"));
+      // Scroll to the bottom in steps so any in-view observers fire.
+      for (let y = 0; y < 60; y++) { await page.mouse.wheel(0, 600); await page.waitForTimeout(60); }
+      await page.waitForTimeout(500);
+      const unsettled = await page.$$eval("[data-reveal]", (els) =>
+        els.map((e) => { const cs = getComputedStyle(e); return { id: e.getAttribute("data-reveal"), t: cs.transform, o: cs.opacity }; })
+          .filter((s) => s.t !== "none" || s.o !== "1"));
+      eq("[data-reveal] elements not at transform:none / opacity:1", unsettled, []);
+    }));
+
+  await check("§10.9 keyboard: architecture layers, view toggle and modules", () =>
+    withContext(browser, desktop, async (page) => {
+      await page.goto(`${ORIGIN}/`);
+      const focused = (sel: string) => page.evaluate((s) => !!document.activeElement?.matches(s), sel);
+      const tabTo = async (sel: string, max = 250) => {
+        for (let i = 0; i < max; i++) {
+          await page.keyboard.press("Tab");
+          if (await focused(sel)) return;
+        }
+        throw new Error(`Tab never reached ${sel}`);
+      };
+      const layerOf = () => page.evaluate(() => document.activeElement?.getAttribute("data-arch-layer") ?? null);
+      await tabTo("[data-arch-layer]");
+      const ids = await page.$$eval("[data-arch-layer]", (els) => els.map((e) => e.getAttribute("data-arch-layer")));
+      let i = ids.indexOf(await layerOf());
+      for (let n = 0; n < 6; n++) {
+        await page.keyboard.press("ArrowRight");
+        i = (i + 1) % ids.length; // roving focus wraps after the last layer
+        eq(`focused layer after ArrowRight #${n + 1}`, await layerOf(), ids[i]);
+        eq(`aria-pressed on ${ids[i]}`, await page.evaluate(() => document.activeElement?.getAttribute("aria-pressed")), "true");
+      }
+      await tabTo("[data-arch-view='module']");
+      await page.keyboard.press("Enter");
+      eq("[data-arch] data-view", await page.locator("[data-arch]").first().getAttribute("data-view"), "module");
+      const first = await page.locator("[data-arch-module]").first().getAttribute("data-arch-module");
+      await tabTo(`[data-arch-module='${first}']`);
+      await page.keyboard.press("Space");
+      eq("first module aria-pressed", await page.locator(`[data-arch-module='${first}']`).getAttribute("aria-pressed"), "true");
+    }));
+
+  await check("§10.13 language: choice persists across routes", () =>
+    withContext(browser, desktop, async (page) => {
+      await page.goto(`${ORIGIN}/`);
+      await page.locator("button[data-lang='en']:visible").first().click();
+      await page.waitForFunction(() => document.documentElement.lang === "en", undefined, { timeout: 1000 });
+      for (const route of ["/careers/", "/present/"]) {
+        await page.goto(`${ORIGIN}${route}`);
+        await page.waitForFunction(() => document.documentElement.lang === "en", undefined, { timeout: 5000 }).catch(() => {
+          throw new Error(`html lang is not "en" on ${route}`);
+        });
+      }
+    }));
+
+  await check("§10.6 both modes list the same sections in the same order", () =>
+    withContext(browser, desktop, async (page) => {
+      const { SECTIONS } = await import("../../src/content/sections.ts");
+      const ids = SECTIONS.map((s) => s.id);
+      await page.goto(`${ORIGIN}/`);
+      const site = await page.$$eval("section[data-section]", (els) => els.map((el) => {
+        const labelled = el.getAttribute("aria-labelledby");
+        const title = el.getAttribute("aria-label") ?? (labelled ? labelled.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ") : "");
+        return { id: el.getAttribute("data-section"), title };
+      }));
+      eq("/ section order", site.map((s) => s.id), ids);
+      SECTIONS.forEach((s, n) => ok(`/ section "${s.id}" title "${site[n].title}" lacks "${s.title.zh}"`, site[n].title.includes(s.title.zh)));
+      await page.goto(`${ORIGIN}/present/`);
+      await enterDeck(page);
+      await page.locator("[data-present-index-trigger]").click();
+      await page.locator("[data-present-index] li").first().waitFor();
+      const deck = await page.$$eval("[data-present-index] li", (els) => els.map((e) => e.textContent ?? ""));
+      eq("/present index length", deck.length, ids.length);
+      SECTIONS.forEach((s, n) => ok(`/present index #${n + 1} "${deck[n]}" lacks "${s.title.zh}"`, deck[n].includes(s.title.zh)));
+    }));
+
+  await check("§7.6 deck keys act only on /present", () =>
+    withContext(browser, desktop, async (page) => {
+      await page.goto(`${ORIGIN}/present/`);
+      await enterDeck(page);
+      const counter = (want: string) =>
+        page.waitForFunction((w) => document.querySelector("[data-present-counter]")?.textContent?.trim() === w, want, { timeout: 8000 })
+          .catch(async () => { throw new Error(`counter: got "${await page.locator("[data-present-counter]").textContent()}", want "${want}"`); });
+      await page.keyboard.press("PageDown");
+      await counter("02 / 07");
+      await page.keyboard.press("ArrowRight");
+      await counter("03 / 07");
+      await page.keyboard.press("PageUp");
+      await counter("02 / 07");
+      await page.goto(`${ORIGIN}/`);
+      await page.locator("[data-hero-visual][data-mode='live']").waitFor({ timeout: 20000 });
+      const before = await page.evaluate(() => window.scrollY);
+      await page.keyboard.press("PageDown");
+      await page.waitForTimeout(800);
+      ok(`PageDown did not scroll / (scrollY ${before} → ${await page.evaluate(() => window.scrollY)})`, (await page.evaluate(() => window.scrollY)) > before);
+    }));
+} finally {
+  await browser.close();
+  server.close();
+}
+
+if (failures.length) {
+  console.log(`behavior: ${failures.length} check(s) failed`);
+  process.exit(1);
+}
+console.log("behavior: all checks passed");
