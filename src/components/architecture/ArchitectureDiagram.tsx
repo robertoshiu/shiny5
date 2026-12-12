@@ -90,6 +90,20 @@ export function ArchitectureDiagram() {
               {t(v === "layer" ? UI.viewByLayer : UI.viewByModule)}
             </button>
           ))}
+          {s.canPause && (
+            // WCAG 2.2.2: the arrows move continuously, so they get a pause control (secondary-button style, 40px target).
+            <button
+              type="button"
+              data-arch-flow-toggle=""
+              aria-label={t(s.paused ? UI.playFlow : UI.pauseFlow)}
+              onClick={s.togglePaused}
+              className="ml-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center self-center rounded border border-line-strong text-text transition-colors duration-200 ease-out hover:border-gold hover:text-gold"
+            >
+              <svg aria-hidden viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" focusable="false" className="h-4 w-4">
+                <path d={s.paused ? "M5 3.5v9l7.5-4.5z" : "M5.5 3.5v9M10.5 3.5v9"} />
+              </svg>
+            </button>
+          )}
         </div>
 
         {s.view === "module" && (

@@ -21,6 +21,8 @@ export const UI = {
   commitment: { zh: "承諾", en: "Commitment" },
   spans: { zh: "橫跨", en: "Spans" },
   feedbackLoop: { zh: "決策閉環：Agentic RAG 回饋製程配方", en: "Decision loop: Agentic RAG feeds back into process recipes" },
+  pauseFlow: { zh: "暫停資料流動畫", en: "Pause data-flow animation" }, // architecture pause control (user decision 2026-12-13)
+  playFlow: { zh: "播放資料流動畫", en: "Play data-flow animation" },
   standards: { zh: "遵循標準", en: "Standards we align to" },
   copyEmail: { zh: "複製 email", en: "Copy email" },
   copied: { zh: "已複製", en: "Copied" },

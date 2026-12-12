@@ -44,6 +44,10 @@ async function enterDeck(page: Page) {
 const centreArchitecture = (page: Page) =>
   page.locator("[data-arch]").first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 
+/** Running data-flow arrow animations. */
+const runningFlows = (page: Page) =>
+  page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "arch-flow" && a.playState === "running").length);
+
 const expandedLayers = (page: Page) =>
   page.$$eval("[data-arch-layer][aria-expanded='true']", (els) => els.map((e) => e.getAttribute("data-arch-layer")));
 
@@ -144,6 +148,61 @@ try {
         eq("[data-arch] autoplay", await page.locator("[data-arch]").first().getAttribute("data-autoplay"), "off");
       }));
   }
+
+  await check("§6.4 WCAG 2.2.2 data-flow pause button: stops autoplay, Tab, Enter / Space, zh → en label", () =>
+    withContext(browser, desktop, async (page) => {
+      const { UI } = await import("../../src/content/site.ts");
+      const toggle = page.locator("[data-arch-flow-toggle]").first();
+      const label = () => toggle.getAttribute("aria-label");
+      const autoplay = () => page.locator("[data-arch]").first().getAttribute("data-autoplay");
+      // Pressing the button is an interaction like any other.
+      await page.goto(`${ORIGIN}/`);
+      await centreArchitecture(page);
+      await page.locator("[data-arch][data-autoplay='on']").first().waitFor({ timeout: 5000 });
+      await toggle.click();
+      eq("[data-arch] autoplay after clicking the pause button", await autoplay(), "off");
+      // Keyboard, on a fresh page. The button is rendered only once hydration knows motion is allowed.
+      await page.reload();
+      await toggle.waitFor({ timeout: 10000 });
+      await centreArchitecture(page);
+      await page.locator("[data-arch-flow][data-playing='true']").first().waitFor({ timeout: 5000 });
+      // Tab order: the next stop after the view toggle (Tab-reachable, §10.9). Both are in view, so nothing scrolls.
+      await page.locator("[data-arch-view='module']").first().focus();
+      await page.keyboard.press("Tab");
+      ok("Tab from the view toggle reaches the pause button", await page.evaluate(() => !!document.activeElement?.matches("[data-arch-flow-toggle]")));
+      ok("data-flow arrows run before pausing", (await runningFlows(page)) > 0);
+      eq("label before pausing", await label(), UI.pauseFlow.zh);
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(300);
+      eq("running data-flow animations after Enter", await runningFlows(page), 0);
+      eq("label after Enter", await label(), UI.playFlow.zh);
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(300);
+      ok("data-flow arrows run again after Space", (await runningFlows(page)) > 0);
+      eq("label after Space", await label(), UI.pauseFlow.zh);
+      eq("[data-arch] autoplay after play (resumes only the arrows)", await autoplay(), "off");
+      await page.locator("button[data-lang='en']:visible").first().click();
+      await page.waitForFunction(() => document.documentElement.lang === "en", undefined, { timeout: 1000 });
+      eq("label in English", await label(), UI.pauseFlow.en);
+      await toggle.click();
+      eq("label in English after pausing", await label(), UI.playFlow.en);
+    }));
+
+  await check("§6.4 WCAG 2.2.2 reduced motion: diagram in view stays static, no pause button", () =>
+    withContext(browser, { ...desktop, reducedMotion: "reduce" }, async (page) => {
+      await page.goto(`${ORIGIN}/`);
+      await page.waitForLoadState("networkidle");
+      await centreArchitecture(page);
+      await page.waitForTimeout(1000);
+      eq("[data-arch] autoplay", await page.locator("[data-arch]").first().getAttribute("data-autoplay"), "off");
+      eq("running data-flow animations", await runningFlows(page), 0);
+      eq("[data-arch-flow-toggle] count", await page.locator("[data-arch-flow-toggle]").count(), 0);
+      // Hydrated (a click opens a layer), and still nothing moves and no button appears.
+      await page.locator("[data-arch-layer='L4']").first().click();
+      eq("expanded layer after clicking L4", await expandedLayers(page), ["L4"]);
+      eq("running data-flow animations after the click", await runningFlows(page), 0);
+      eq("[data-arch-flow-toggle] count after the click", await page.locator("[data-arch-flow-toggle]").count(), 0);
+    }));
 
   await check("§10.13 language: choice persists across routes", () =>
     withContext(browser, desktop, async (page) => {
