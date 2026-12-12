@@ -63,7 +63,7 @@ export function HeroVisual() {
   const live = mode === "live" && wide && !reduced;
 
   return (
-    <div ref={boxRef} data-hero-visual data-mode={live ? "live" : "static"} data-running={running} className="relative mx-auto aspect-square w-full max-w-[560px] bg-bg">
+    <div ref={boxRef} data-hero-visual data-mode={live ? "live" : "static"} data-running={running} className="relative mx-auto aspect-square w-full max-w-[560px] bg-bg [mask-image:radial-gradient(closest-side,black_65%,transparent_100%)] [-webkit-mask-image:radial-gradient(closest-side,black_65%,transparent_100%)]">
       {/* eslint-disable-next-line @next/next/no-img-element -- static export; hero-still.webp is 800x800 (rendered by T20) */}
       <img data-hero-still src={asset("/assets/images/hero-still.webp")} alt="" aria-hidden width={800} height={800}
         className={cn("absolute inset-0 h-full w-full object-contain transition-opacity duration-[600ms]", live && "opacity-0")} />
