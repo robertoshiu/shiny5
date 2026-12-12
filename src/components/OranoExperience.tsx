@@ -183,8 +183,6 @@ export default function OranoExperience() {
           Kept mounted always (visibility-toggled) so its WebGL particle context
           survives entering/returning instead of being rebuilt each time. */}
       <HeroLanding
-        lang={lang}
-        onLangChange={setLang}
         onEnter={handleEnterExperience}
         progress={progress}
         visible={phase === "loading"}

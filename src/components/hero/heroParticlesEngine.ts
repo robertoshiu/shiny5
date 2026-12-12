@@ -12,6 +12,10 @@
 //     return destroy;
 //   }, []);
 
+import { color, hexToRgb, withAlpha } from '@/theme';
+
+const [gr, gg, gb] = hexToRgb(color.gold).map((c) => (c / 255).toFixed(3));
+
 /* ─── Ring layout ─────────────────────────────────────────────────────────── */
 // 8 diffraction rings; radii as fractions of disc max-radius (0..1).
 const RING_RADII = [0.11, 0.20, 0.30, 0.41, 0.53, 0.65, 0.78, 0.93];
@@ -36,7 +40,7 @@ uniform float u_scroll;        // 0 = hero visible, 1 = scrolled away
 uniform float u_maxPtSize;     // ALIASED_POINT_SIZE_RANGE[1] clamped at 20
 
 varying float v_bright;
-varying float v_ring;      // 0..1 → gold → clay colour lerp
+varying float v_ring;      // 0..1 ring index (point size)
 varying float v_influence; // cursor proximity for colour boost in frag
 
 void main() {
@@ -102,13 +106,11 @@ const FRAG = /* glsl */ `
 precision mediump float;
 
 varying float v_bright;
-varying float v_ring;
 varying float v_influence;
 
-// Design-system colours — espresso background #14100D, gold→clay ring palette
-const vec3 GOLD  = vec3(0.914, 0.769, 0.416);  // #E9C46A
-const vec3 CLAY  = vec3(0.878, 0.478, 0.373);  // #E07A5F
-const vec3 WHITE = vec3(1.00,  0.96,  0.86);   // near-white warm highlight
+// Design-system gold; near-white warm highlight near the cursor
+const vec3 GOLD  = vec3(${gr}, ${gg}, ${gb});
+const vec3 WHITE = vec3(1.00,  0.96,  0.86);
 
 void main() {
   // gl_PointCoord ∈ [0,1]²  → c ∈ [−0.5, 0.5]²
@@ -122,8 +124,8 @@ void main() {
 
   if (alpha < 0.007) discard;
 
-  // Gold → Clay by ring index; cursor proximity shifts toward warm white-gold
-  vec3 base  = mix(GOLD, CLAY, v_ring);
+  // Gold only; cursor proximity shifts toward warm white-gold
+  vec3 base  = GOLD;
   vec3 color = mix(base, WHITE * GOLD, v_influence * 0.50);
 
   gl_FragColor = vec4(color, alpha);
@@ -454,7 +456,7 @@ function init2DFallback(canvas: HTMLCanvasElement, density: number): HeroParticl
     const maxR       = Math.min(w, h) * 0.43;
     const scrollFade = Math.max(0, 1 - scrollProgress * 1.8);
 
-    ctx.fillStyle = '#14100d';
+    ctx.fillStyle = color.bg;
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = scrollFade;
 
@@ -463,7 +465,7 @@ function init2DFallback(canvas: HTMLCanvasElement, density: number): HeroParticl
       const a  = RING_OPACITY[i] * (0.70 + 0.30 * Math.sin(rr * 0.02 - t * 1.1));
       ctx.beginPath();
       ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(233,196,106,${a})`;
+      ctx.strokeStyle = withAlpha(color.gold, a);
       ctx.lineWidth   = 1;
       ctx.stroke();
     }
@@ -479,8 +481,7 @@ function init2DFallback(canvas: HTMLCanvasElement, density: number): HeroParticl
         const rim   = Math.min(1, Math.max(0, dist / (maxR * 0.20)));
         const a     = Math.max(0, diag * flick * 0.75 * density * rim);
         if (a <= 0.02) continue;
-        const ramp = Math.min(1, (dist / maxR) * 1.8);
-        ctx.fillStyle = ramp < 0.5 ? `rgba(233,196,106,${a})` : `rgba(224,122,95,${a})`;
+        ctx.fillStyle = withAlpha(color.gold, a);
         ctx.fillRect(x, y, 2, 2);
       }
     }
