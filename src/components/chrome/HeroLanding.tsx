@@ -118,8 +118,8 @@ export function HeroLanding({
       </div>
 
       {/* Centre content */}
-      <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center px-6">
-        <div className="w-full max-w-[960px] rounded bg-panel-90 p-8 text-center">
+      <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center px-2 md:px-6">
+        <div className="w-full max-w-[960px] rounded bg-panel-90 p-4 text-center md:p-8">
           <p className="mb-5 font-mono text-kicker text-text-2">
             INTELLIGENT WAFER FAB // SYSTEMS INTEGRATOR
           </p>

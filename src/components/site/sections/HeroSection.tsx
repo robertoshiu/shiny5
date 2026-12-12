@@ -20,7 +20,7 @@ export function HeroSection() {
           {/* eslint-disable-next-line @next/next/no-img-element -- static export; logo-metal.webp is 640x250 */}
           <img src={asset("/assets/images/logo-metal.webp")} alt="" aria-hidden width={123} height={48} className="h-12 w-auto" />
           <Kicker className="mt-6">{siteKicker(s)}</Kicker>
-          <h1 className="mt-4 max-w-measure text-display-m md:text-display text-text"><HeadlineText s={HERO.headline} /></h1>
+          <h1 className="mt-4 max-w-measure text-display-m lg:text-display text-text"><HeadlineText s={HERO.headline} /></h1>
           <p className="mt-6 max-w-measure text-body-m md:text-body text-text-2"><T s={HERO.subtitle} /></p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {HERO.positioning.map((p) => <li key={p.zh}><Chip><T s={p} /></Chip></li>)}
