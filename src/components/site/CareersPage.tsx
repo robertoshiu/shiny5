@@ -57,7 +57,7 @@ export function CareersPage() {
         <div className="mx-auto max-w-content px-6 py-16 md:py-24">
           <h1 className="text-display-m md:text-display text-text"><T s={UI.careers} /></h1>
           <p className="mt-6 max-w-[36em] text-body-m md:text-body text-text-2"><T s={careers.lede!} /></p>
-          {careers.sections.map((section) => (
+          {careers.sections.map((section, index) => (
             <section key={section.heading.zh} className="mt-16 md:mt-24">
               {section.kicker && <Kicker>{section.kicker}</Kicker>}
               <h2 className="mt-3 text-h2-m md:text-h2 text-text"><T s={section.heading} /></h2>
@@ -67,7 +67,8 @@ export function CareersPage() {
                   <img
                     src={asset(section.figure.src)}
                     alt={t(section.figure.alt)}
-                    loading="lazy"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : undefined}
                     decoding="async"
                     className="mb-8 block w-full rounded border border-line"
                   />
