@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   assetPrefix: basePath || undefined,
   trailingSlash: true, // /preview -> /preview/index.html, served cleanly by Pages
   images: { unoptimized: true }, // no image optimizer on a static host
+  adapterPath: require.resolve("./scripts/export-adapter.mts"), // fixes Windows segment-file names in out/
 };
 
 export default nextConfig;
