@@ -38,7 +38,7 @@ export type DetailBlock =
 export interface DetailSection {
   heading: I18n;
   kicker?: string;
-  figure?: { src: string; alt: I18n; poster?: string };
+  figure?: { src: string; srcSmall?: string; srcWidth?: number; alt: I18n; poster?: string };
   block: DetailBlock;
 }
 

@@ -13,6 +13,8 @@ export const slideDetail: SlideDetail = {
       kicker: "// 02 · TEAM FUNCTIONS",
       figure: {
         src: "/assets/images/careers-ccc-console.webp",
+        srcSmall: "/assets/images/careers-ccc-console-640.webp",
+        srcWidth: 1672,
         alt: { zh: "工程團隊在 CCC 中控台監控牆前協作", en: "Engineers collaborating at the CCC control-room monitoring wall" },
       },
       block: {
@@ -136,6 +138,8 @@ export const slideDetail: SlideDetail = {
       kicker: "// 05 · OPEN ROLES",
       figure: {
         src: "/assets/images/careers-efem-robot.webp",
+        srcSmall: "/assets/images/careers-efem-robot-640.webp",
+        srcWidth: 1122,
         alt: { zh: "EFEM 機械手臂搬送 300mm 晶圓特寫", en: "EFEM robot arm transferring a 300mm wafer, close-up" },
       },
       block: {

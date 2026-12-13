@@ -66,6 +66,13 @@ export function CareersPage() {
                   // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer
                   <img
                     src={asset(section.figure.src)}
+                    srcSet={
+                      section.figure.srcSmall
+                        ? `${asset(section.figure.srcSmall)} 640w, ${asset(section.figure.src)} ${section.figure.srcWidth}w`
+                        : undefined
+                    }
+                    // figure is w-full in max-w-content (75rem = 1200px) minus px-6 (24px per side)
+                    sizes={section.figure.srcSmall ? "(min-width: 1248px) 1152px, calc(100vw - 48px)" : undefined}
                     alt={t(section.figure.alt)}
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : undefined}
