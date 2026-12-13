@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { color } from "@/theme";
 import { TERRAIN } from "../config";
 import terrainVertex from "../shaders/terrain.vert";
 import lineFragment from "../shaders/line.frag";
@@ -7,7 +6,7 @@ import lineFragment from "../shaders/line.frag";
 /**
  * Flowing grid terrain material (SCENE_SPEC §7a + §7d).
  * Defaults verbatim from spec: elevation from texture.r, alpha from texture.g,
- * gold focus tint near uFocusPosition. Colours: `line` base, `gold` focus (theme tokens).
+ * yellow focus tint near uFocusPosition.
  */
 export function createTerrainMaterial(texture: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -23,8 +22,8 @@ export function createTerrainMaterial(texture: THREE.Texture): THREE.ShaderMater
       uWaveStrength: { value: 0 },
       uDistortionStrength: { value: 1 },
       uDistortionProgress: { value: 0 },
-      uColor: { value: new THREE.Color(color.line) },
-      uFocusColor: { value: new THREE.Color(color.gold) },
+      uColor: { value: new THREE.Color(TERRAIN.color) },
+      uFocusColor: { value: new THREE.Color(TERRAIN.focusColor) },
       uFocusPosition: { value: new THREE.Vector3(0, 0, -5) },
       uFocusDistance: { value: new THREE.Vector2(0, 1) },
       uFocusMultiplier: { value: TERRAIN.focusMultiplier },

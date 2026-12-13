@@ -3,28 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "gen:theme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/gen-theme.mts",
-    "gen:fonts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/subset-fonts.mts",
-    "gen": "npm run gen:theme && npm run gen:fonts",
-    "predev": "npm run gen",
-    "prebuild": "npm run gen",
     "dev": "next dev",
     "build": "next build",
-    "build:pages": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-pages.mts",
     "start": "next start",
-    "lint": "eslint",
-    "check:contrast": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contrast.mts",
-    "check:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-content.mts",
-    "check:colors": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-colors.mts",
-    "check:illustrations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-illustrations.mts",
-    "check:fonts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-fonts.mts",
-    "check": "npm run check:contrast && npm run check:content && npm run check:fonts && npm run check:illustrations && npm run check:colors",
-    "render:hero-still": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render-hero-still.mts",
-    "verify:audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/audit.mts",
-    "verify:crawl": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/crawl.mts",
-    "verify:behavior": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/behavior.mts",
-    "verify:lighthouse": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/lighthouse.mts",
-    "verify:basepath": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify/basepath.mts"
+    "lint": "eslint"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -45,12 +27,6 @@
     "@types/three": "^0.185.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
-    "fontkit": "3.0.0",
-    "lighthouse": "13.8.0",
-    "playwright-core": "1.66.0",
-    "potrace": "2.1.8",
-    "sharp": "0.35.6",
-    "subset-font": "2.10.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

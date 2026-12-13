@@ -2,8 +2,119 @@
 
 import { useState } from "react";
 import { Logo } from "./Logo";
-import { LangToggle } from "@/components/site/LangToggle";
-import { asset } from "@/lib/asset";
+
+type Lang = "中" | "EN";
+
+// ---- ShinyLogic logo lockup (leaf mark + wordmark) ----
+interface OranoLogoProps {
+  onReturnHome: () => void;
+}
+
+function OranoLogo({ onReturnHome }: OranoLogoProps) {
+  return (
+    <button
+      onClick={onReturnHome}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-end",
+        gap: 10,
+        textDecoration: "none",
+        pointerEvents: "auto",
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        padding: 0,
+      }}
+      aria-label="Return to ShinyLogic"
+    >
+      <Logo size={128} />
+
+      {/* "顯藝科技 ShinyLogic" wordmark */}
+      <span
+        style={{
+          fontFamily: "var(--font-nunito), system-ui, sans-serif",
+          fontWeight: 300,
+          fontSize: 18,
+          letterSpacing: "0.06em",
+          color: "#ffffff",
+        }}
+      >
+        顯藝科技 ShinyLogic
+      </span>
+    </button>
+  );
+}
+
+// ---- Language toggle ----
+interface LangToggleProps {
+  lang: Lang;
+  onLangChange: (l: Lang) => void;
+}
+
+function LangToggle({ lang, onLangChange }: LangToggleProps) {
+  const btnStyle = (active: boolean): React.CSSProperties => ({
+    fontFamily: "var(--font-blender), 'Arial Narrow', sans-serif",
+    fontWeight: 500,
+    fontSize: 13,
+    letterSpacing: "0.15em",
+    color: active ? "#ffffff" : "#6b6b6b",
+    cursor: "pointer",
+    background: "none",
+    border: "none",
+    padding: 0,
+    pointerEvents: "auto",
+    position: "relative",
+  });
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+      <button
+        style={btnStyle(lang === "EN")}
+        onClick={() => onLangChange("EN")}
+        aria-label="Switch to English"
+      >
+        EN
+        {lang === "EN" && (
+          <span
+            style={{
+              position: "absolute",
+              bottom: -4,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: 3,
+              height: 3,
+              borderRadius: "50%",
+              background: "#ffe600",
+            }}
+          />
+        )}
+      </button>
+      <span style={{ color: "#6b6b6b", fontSize: 11 }}>/</span>
+      <button
+        style={btnStyle(lang === "中")}
+        onClick={() => onLangChange("中")}
+        aria-label="Switch to Chinese"
+      >
+        中
+        {lang === "中" && (
+          <span
+            style={{
+              position: "absolute",
+              bottom: -4,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: 3,
+              height: 3,
+              borderRadius: "50%",
+              background: "#ffe600",
+            }}
+          />
+        )}
+      </button>
+    </div>
+  );
+}
 
 // ---- 6-bar animated waveform sound toggle ----
 const BAR_DURATIONS = [0.7, 1.0, 0.65, 0.9, 0.55, 0.8]; // seconds per bar
@@ -18,22 +129,35 @@ interface SoundToggleProps {
 function SoundToggle({ on, onToggle }: SoundToggleProps) {
   return (
     <button
-      type="button"
       onClick={onToggle}
       aria-label={on ? "Mute sound" : "Unmute sound"}
-      className="pointer-events-auto flex h-10 cursor-pointer items-end gap-[3px] rounded bg-panel-90 px-3 py-2"
+      style={{
+        display: "flex",
+        alignItems: "flex-end",
+        gap: 3,
+        height: 24,
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        pointerEvents: "auto",
+        padding: 0,
+      }}
     >
       {BAR_HEIGHTS.map((h, i) => (
         <span
           key={i}
-          className={`block w-[3px] rounded-[1px] transition-colors duration-200 ${on ? "bg-gold" : "bg-line-strong"}`}
           style={{
+            display: "block",
+            width: 3,
             height: h,
+            background: on ? "#ffe600" : "#6b6b6b",
+            borderRadius: 1,
             transformOrigin: "bottom",
             animation: on
               ? `chrome-bar-wave ${BAR_DURATIONS[i]}s ${BAR_DELAYS[i]}s ease-in-out infinite`
               : "none",
             transform: on ? undefined : "scaleY(0.2)",
+            transition: "background 0.2s ease",
           }}
         />
       ))}
@@ -44,34 +168,89 @@ function SoundToggle({ on, onToggle }: SoundToggleProps) {
 interface FooterProps {
   soundOn?: boolean;
   onSoundToggle?: () => void;
+  lang: Lang;
+  onLangChange: (l: Lang) => void;
+  onReturnHome: () => void;
 }
 
-export function Footer({ soundOn: soundOnProp, onSoundToggle: onSoundToggleProp }: FooterProps) {
+export function Footer({
+  soundOn: soundOnProp,
+  onSoundToggle: onSoundToggleProp,
+  lang,
+  onLangChange,
+  onReturnHome,
+}: FooterProps) {
   const [internalSoundOn, setInternalSoundOn] = useState(false);
 
   // Allow external control or internal fallback
   const soundOn = soundOnProp !== undefined ? soundOnProp : internalSoundOn;
   const handleSoundToggle =
-    onSoundToggleProp !== undefined ? onSoundToggleProp : () => setInternalSoundOn((v) => !v);
+    onSoundToggleProp !== undefined
+      ? onSoundToggleProp
+      : () => setInternalSoundOn((v) => !v);
+
+  const footerBase: React.CSSProperties = {
+    position: "fixed",
+    bottom: 0,
+    zIndex: 10,
+  };
 
   return (
-    <div className="pointer-events-none fixed right-4 top-[72px] z-20 flex items-center gap-3 md:bottom-12 md:right-12 md:top-auto">
-      {/* Solid surface: LangToggle's "/" separator is text-3, not allowed on panel-90 */}
-      <div className="pointer-events-auto rounded bg-surface-1 px-3 py-2">
-        <LangToggle />
+    <>
+      {/* Top-right, under the menu trigger: Orano logo — desktop only (mobile shows logo in the header) */}
+      <div
+        className="max-md:hidden"
+        style={{
+          position: "fixed",
+          top: 86,
+          right: 45,
+          zIndex: 10,
+          pointerEvents: "auto",
+        }}
+      >
+        <OranoLogo onReturnHome={onReturnHome} />
       </div>
 
-      <SoundToggle on={soundOn} onToggle={handleSoundToggle} />
-
-      {/* Return to the site homepage — logo only below lg. Plain <a>: a full navigation tears down the WebGL engine and audio. */}
-      <a
-        href={asset("/")}
-        aria-label="Return to ShinyLogic"
-        className="pointer-events-auto flex cursor-pointer items-center gap-3 rounded bg-panel-90 px-3 py-1"
+      {/* Bottom-right cluster: lang / sound / return */}
+      <div
+        style={{
+          ...footerBase,
+          right: 50,
+          bottom: 60,
+          display: "flex",
+          alignItems: "center",
+          gap: 22,
+          pointerEvents: "none",
+        }}
       >
-        <Logo size={28} />
-        <span className="hidden font-mono text-kicker text-text-2 lg:inline">Return to ShinyLogic</span>
-      </a>
-    </div>
+        {/* Lang toggle */}
+        <LangToggle lang={lang} onLangChange={onLangChange} />
+
+        {/* Sound waveform toggle */}
+        <SoundToggle on={soundOn} onToggle={handleSoundToggle} />
+
+        {/* Return button — hidden on mobile */}
+        <button
+          onClick={onReturnHome}
+          style={{
+            fontFamily: "var(--font-blender), 'Arial Narrow', sans-serif",
+            fontWeight: 500,
+            fontSize: 11,
+            letterSpacing: "0.2em",
+            color: "#8e8e8e",
+            textDecoration: "none",
+            textTransform: "uppercase",
+            pointerEvents: "auto",
+            whiteSpace: "nowrap",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            padding: 0,
+          }}
+        >
+          Return to ShinyLogic
+        </button>
+      </div>
+    </>
   );
 }

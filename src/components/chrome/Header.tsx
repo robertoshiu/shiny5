@@ -1,49 +1,156 @@
 "use client";
 
 import { Logo } from "./Logo";
-import { SITE_NAME, UI } from "@/content/site";
-import { useT } from "@/lib/lang";
 
 interface HeaderProps {
+  menuOpen: boolean;
   onOpenMenu: () => void;
-  /** Hide the whole header (e.g. while the inspect panel is open). */
-  hidden?: boolean;
+  onCloseMenu: () => void;
+  headerLabel: string;
+  menuLabel: string;
+  /** Hide the top-left tagline/logo (e.g. while the inspect panel is open on the left). */
+  hideLabel?: boolean;
 }
 
 function HamburgerIcon() {
   return (
-    <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-      <rect y="0" width="22" height="1.5" fill="currentColor" />
-      <rect y="6" width="22" height="1.5" fill="currentColor" />
-      <rect y="12" width="22" height="1.5" fill="currentColor" />
+    <svg
+      width="22"
+      height="14"
+      viewBox="0 0 22 14"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect y="0" width="22" height="1.5" fill="white" />
+      <rect y="6" width="22" height="1.5" fill="white" />
+      <rect y="12" width="22" height="1.5" fill="white" />
     </svg>
   );
 }
 
-export function Header({ onOpenMenu, hidden = false }: HeaderProps) {
-  const t = useT();
-  if (hidden) return null;
+const labelFont: React.CSSProperties = {
+  fontFamily: "var(--font-nunito), system-ui, sans-serif",
+  fontWeight: 100,
+  fontSize: 16,
+  lineHeight: "40px",
+  color: "#ffffff",
+  textTransform: "uppercase",
+  letterSpacing: "0.12em",
+  whiteSpace: "nowrap",
+};
+
+export function Header({ menuOpen, onOpenMenu, onCloseMenu, headerLabel, menuLabel, hideLabel = false }: HeaderProps) {
   return (
     <>
-      {/* ---- Top-left: tagline (desktop) / logo + name (mobile) ---- */}
-      <div className="pointer-events-auto fixed left-4 top-4 z-20 hidden rounded bg-panel-90 px-4 py-2 text-small text-text md:left-12 md:top-8 md:block">
-        {t(UI.presentTagline)}
-      </div>
-      <div className="pointer-events-auto fixed left-4 top-4 z-20 flex items-center gap-2 rounded bg-panel-90 px-3 py-1 text-small text-text md:hidden">
-        <Logo size={32} />
-        <span>{SITE_NAME}</span>
-      </div>
+      {/* ---- Top-left: yellow tick + label  (desktop only) ---- */}
+      {!hideLabel && (
+        <div
+          className="hidden md:flex items-center"
+          style={{
+            position: "fixed",
+            top: 35,
+            left: 55,
+            gap: 12,
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        >
+          <span
+            style={{
+              display: "block",
+              width: 3,
+              height: 18,
+              background: "#ffe600",
+              flexShrink: 0,
+            }}
+          />
+          <span style={labelFont}>{headerLabel}</span>
+        </div>
+      )}
 
-      {/* ---- Top-right: index trigger ---- */}
+      {/* ---- Top-left: Orano logo  (mobile only) ---- */}
+      {!hideLabel && (
+        <div
+          className="flex md:hidden items-center"
+          style={{
+            position: "fixed",
+            top: 24,
+            left: 24,
+            gap: 8,
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        >
+          <Logo size={40} />
+          <span
+            style={{
+              fontFamily: "var(--font-nunito), system-ui, sans-serif",
+              fontWeight: 300,
+              fontSize: 14,
+              letterSpacing: "0.05em",
+              color: "#ffffff",
+            }}
+          >
+            顯藝科技 ShinyLogic
+          </span>
+        </div>
+      )}
+
+      {/* ---- Top-right: menu trigger ---- */}
       <button
         type="button"
-        data-present-index-trigger
-        onClick={onOpenMenu}
-        aria-label={t(UI.presentMenuLabel)}
-        className="fixed right-4 top-4 z-20 flex cursor-pointer items-center gap-3 rounded border border-line-strong bg-panel-90 px-3 py-3 text-small text-text transition-colors duration-200 ease-out hover:border-gold md:right-12 md:top-8"
+        className="flex items-center"
+        style={{
+          position: "fixed",
+          top: 35,
+          right: 45,
+          gap: 14,
+          pointerEvents: "auto",
+          zIndex: 10,
+          cursor: "pointer",
+          background: "none",
+          border: "none",
+          padding: 0,
+          font: "inherit",
+          color: "inherit",
+        }}
+        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        onClick={menuOpen ? onCloseMenu : onOpenMenu}
       >
-        <span className="hidden md:inline">{t(UI.presentMenuLabel)}</span>
-        <HamburgerIcon />
+        {/* "LIVE THE EXPERIENCES" label — desktop only, hidden when menu open */}
+        {!menuOpen && (
+          <span style={labelFont} className="hidden md:inline">
+            {menuLabel}
+          </span>
+        )}
+
+        {menuOpen ? (
+          <span
+            style={{
+              ...labelFont,
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+            }}
+          >
+            CLOSE
+            {/* short horizontal connector between CLOSE and ✕ (see menu-open ref) */}
+            <span
+              aria-hidden
+              style={{
+                display: "block",
+                width: 30,
+                height: 1,
+                background: "#ffffff",
+              }}
+            />
+            <span style={{ fontSize: 18, lineHeight: 1, marginTop: -1 }}>
+              ✕
+            </span>
+          </span>
+        ) : (
+          <HamburgerIcon />
+        )}
       </button>
     </>
   );

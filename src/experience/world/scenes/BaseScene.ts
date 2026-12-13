@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import gsap from "gsap";
-import { color } from "@/theme";
-import { WORLD, focalFor, type SceneConfig, type ModelConfig, type Vec3 } from "../../config";
+import { WORLD, COLORS, type SlideConfig, type ModelConfig, type Vec3 } from "../../config";
 import { createRevealLineMaterial } from "../../materials/revealLineMaterial";
 import { isSharedGeometry, loadObjLines } from "../../resources/objLines";
 import { loadGlbEdges } from "../../resources/glbEdges";
@@ -36,7 +35,7 @@ interface ModelEntry {
 
 /**
  * Shared slide-scene base (SCENE_SPEC §4). Lays out one experience:
- *   group (row offset, +row*60 on Z) -> container (scene transform) -> models.
+ *   group (row offset, +index*60 on Z) -> container (slide transform) -> models.
  * Every model is LineSegments with a reveal material; the active scene "draws on"
  * its models (uRevealDistance -> 0), inactive scenes stay hidden. Each scene owns
  * its own flowing terrain at the same row offset.
@@ -54,7 +53,7 @@ interface ModelEntry {
  * with `!` and assign inside build().
  */
 export default class BaseScene {
-  config: SceneConfig;
+  slide: SlideConfig;
   group: THREE.Group; // outer, anchored at the row offset along +Z
   container: THREE.Group; // inner, holds the slide's own transform
   terrain: Terrain;
@@ -69,24 +68,24 @@ export default class BaseScene {
 
   private loading: Promise<void> | null = null;
 
-  constructor(scene: THREE.Scene, config: SceneConfig, row: number) {
+  constructor(scene: THREE.Scene, slide: SlideConfig) {
     this.scene = scene;
-    this.config = config;
+    this.slide = slide;
 
-    const zOffset = row * WORLD.distanceBetween;
+    const zOffset = slide.index * WORLD.distanceBetween;
 
     this.group = new THREE.Group();
     this.group.position.z = zOffset;
     scene.add(this.group);
 
     this.container = new THREE.Group();
-    const { position, rotation, scale } = config.container;
+    const { position, rotation, scale } = slide.container;
     this.container.position.set(position[0], position[1], position[2]);
     this.container.rotation.set(rotation[0], rotation[1], rotation[2]);
     this.container.scale.setScalar(scale);
     this.group.add(this.container);
 
-    this.terrain = new Terrain(scene, { zOffset, focusPosition: focalFor(row) });
+    this.terrain = new Terrain(scene, { zOffset, focusPosition: slide.rgbFocal });
   }
 
   /**
@@ -104,7 +103,7 @@ export default class BaseScene {
     return this.loading;
   }
 
-  /** Build the slide: topography construction-line ground (`line`) + the equipment (`gold`). */
+  /** Build the slide: topography construction-line ground + the equipment (yellow). */
   protected build(tracker?: LoadTracker): Promise<void> {
     const jobs: Promise<void>[] = [];
 
@@ -112,7 +111,7 @@ export default class BaseScene {
     for (let i = 1; i <= 4; i++) {
       const task = tracker?.add(WEIGHT.topographyObj);
       jobs.push(
-        this.addModel({ file: `topography-${i}`, color: color.line, role: "env" }, this.container)
+        this.addModel({ file: `topography-${i}`, color: COLORS.grey18, role: "env" }, this.container)
           .catch((err: unknown) => console.error("[topography] load failed:", err))
           .then(() => {
             if (tracker && task !== undefined) tracker.complete(task);
@@ -120,8 +119,8 @@ export default class BaseScene {
       );
     }
 
-    // The slide's semiconductor tool, as wireframe EDGE lines (gold highlight, uOpacity-dimmed).
-    const eq = this.config.equipment;
+    // The slide's semiconductor tool, as wireframe EDGE lines (yellow highlight).
+    const eq = this.slide.equipment;
     const glbTask = tracker?.add(WEIGHT.equipmentGlb);
     jobs.push(
       loadGlbEdges(asset(`/assets/models/equipment/${eq.file}.glb`), {
@@ -142,7 +141,7 @@ export default class BaseScene {
             geo.dispose();
             return;
           }
-          const lines = this.addGeometry(geo, color.gold, [0, 0, 0], this.container, eq.opacity ?? 1);
+          const lines = this.addGeometry(geo, COLORS.accent, [0, 0, 0], this.container);
           if (eq.rotationY) lines.rotation.y = eq.rotationY;
         })
         .catch((err: unknown) => console.error("[equipment] load failed:", err))
@@ -184,12 +183,11 @@ export default class BaseScene {
   /** Add a procedural BufferGeometry as LineSegments with a reveal material (in-memory; no OBJ fetch). */
   protected addGeometry(
     geometry: THREE.BufferGeometry,
-    lineColor: string,
+    color: string,
     reveal: Vec3 = [0, 0, 0],
     parent?: THREE.Object3D,
-    opacity = 1,
   ): THREE.LineSegments {
-    const material = createRevealLineMaterial(lineColor, reveal, opacity);
+    const material = createRevealLineMaterial(color, reveal);
     this.materials.push(material);
     const lines = new THREE.LineSegments(geometry, material);
     (parent ?? this.container).add(lines);

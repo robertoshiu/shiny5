@@ -14,7 +14,7 @@ import { initHeroParticles, type HeroParticlesHandle } from './heroParticlesEngi
  * stays alive.
  *
  * Reduced-motion: skips init entirely — the canvas stays transparent and the
- * background comes from the container behind it.
+ * espresso #14100D background comes from the container behind it.
  */
 export function HeroParticles({ active = true }: { active?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

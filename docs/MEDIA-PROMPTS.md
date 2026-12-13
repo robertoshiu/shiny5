@@ -304,8 +304,6 @@ Abstract matrix plate of eight horizontal rows and four columns rendered as an u
 
 ### 4.2 `solutions-cvd-chamber.webp` — CVD 腔體剖面
 
-（2026-12-13 已自網站移除：改版後未使用。）
-
 - **類型**：photo（產品／技術攝影級）
 - **用途與位置**：`// SOL.03 · SOLUTION BLOCKS` 的「AI 算力與儲存」或「製造執行 MES」卡片組上方橫幅。
 - **規格**：`--ar 16:9`，2400×1350，WebP q82，≤ 280 KB。
@@ -639,8 +637,6 @@ Wide dark technical composition, the left two thirds showing a heavily darkened 
 ---
 
 ### 9.2 `shared-menu-backdrop.png` — 選單開啟時的藍色 datamosh 帶
-
-（2026-12-13 已自網站移除：改版後未使用。）
 
 - **類型**：graphic（疊加層）
 - **用途與位置**：`.circular-menu.is-active` 開啟時，橫貫畫面頂部的數位撕裂色塊帶。配合場景色調轉藍的既有效果。

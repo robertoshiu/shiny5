@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import gsap from "gsap";
 import type Experience from "./Experience";
-import { WORLD } from "./config";
+import { SLIDES, WORLD, type CameraState } from "./config";
 
 /**
  * 3-level camera rig (SCENE_SPEC §3):
  *   angles.container (Group, keyframed state) -> pan.container (Group, cursor
  *   parallax) -> instance (PerspectiveCamera).
  * `setState` tweens the angles container's position + rotation with GSAP.
- * States are read from options.scenes[i].camera (unfocus/focus). Starts at scene 0's unfocus state.
+ * States are read from SLIDES[i].camera (unfocus/focus). Starts at the first slide's unfocus state.
  */
 export default class Camera {
   instance: THREE.PerspectiveCamera;
@@ -16,7 +16,9 @@ export default class Camera {
   pan: THREE.Group; // cursor parallax
 
   private experience: Experience;
-  private current: { index: number; kind: "unfocus" | "focus" } = { index: 0, kind: "unfocus" };
+  private states: Record<string, CameraState> = {};
+  private statesPortrait: Record<string, CameraState> = {};
+  private currentStateName = `${SLIDES[0].slug}Unfocus`;
   private wasPortrait = false;
   private panAmplitude: [number, number] = [0, 0];
   private cursor = new THREE.Vector2(0, 0);
@@ -25,14 +27,7 @@ export default class Camera {
   private sceneOffsetZ = 0;
 
   private handleMouseMove = (event: MouseEvent) => {
-    const { sizes, options, canvas } = this.experience;
-    if (options.sizing === "element") {
-      // Cursor relative to the canvas, clamped to the same -1..1 range as the viewport case.
-      const rect = canvas.getBoundingClientRect();
-      this.cursor.x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
-      this.cursor.y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
-      return;
-    }
+    const { sizes } = this.experience;
     this.cursor.x = (event.clientX / sizes.width - 0.5) * 2;
     this.cursor.y = (event.clientY / sizes.height - 0.5) * 2;
   };
@@ -57,8 +52,17 @@ export default class Camera {
     this.pan.add(this.instance);
     scene.add(this.angles);
 
+    // Register every slide's unfocus/focus states, e.g. "protectUnfocus".
+    // Portrait set falls back to landscape when a slide has no portrait override.
+    for (const slide of SLIDES) {
+      this.states[`${slide.slug}Unfocus`] = slide.camera.unfocus;
+      this.states[`${slide.slug}Focus`] = slide.camera.focus;
+      this.statesPortrait[`${slide.slug}Unfocus`] = slide.cameraPortrait?.unfocus ?? slide.camera.unfocus;
+      this.statesPortrait[`${slide.slug}Focus`] = slide.cameraPortrait?.focus ?? slide.camera.focus;
+    }
+
     this.wasPortrait = this.isPortrait;
-    this.setState(0, "unfocus", 0);
+    this.setState(`${SLIDES[0].slug}Unfocus`, 0);
     window.addEventListener("mousemove", this.handleMouseMove);
   }
 
@@ -73,12 +77,11 @@ export default class Camera {
     this.sceneOffsetZ = index * WORLD.distanceBetween;
   }
 
-  /** Tween to scene `index`'s unfocus/focus state. Portrait falls back to landscape when a scene has no portrait override. */
-  setState(index: number, kind: "unfocus" | "focus", duration = 3, ease = "power2.inOut"): void {
-    this.current = { index, kind };
+  setState(name: string, duration = 3, ease = "power2.inOut"): void {
+    this.currentStateName = name;
     const portrait = this.isPortrait;
-    const scene = this.experience.options.scenes[index];
-    const state = (portrait ? scene.cameraPortrait?.[kind] : undefined) ?? scene.camera[kind];
+    const state = (portrait ? this.statesPortrait[name] : this.states[name]) ?? this.states[name];
+    if (!state) return;
 
     const pm = portrait ? 0.25 : 1; // reduced cursor parallax on mobile (SCENE_SPEC §10)
     this.panAmplitude = [state.pan[0] * pm, state.pan[1] * pm];
@@ -124,7 +127,7 @@ export default class Camera {
     const portrait = this.isPortrait;
     if (portrait !== this.wasPortrait) {
       this.wasPortrait = portrait;
-      this.setState(this.current.index, this.current.kind, 0);
+      this.setState(this.currentStateName, 0);
     }
   }
 

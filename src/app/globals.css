@@ -1,14 +1,39 @@
 @import "tailwindcss";
-@import "./theme.css";
 
-/* Base (DESIGN.md §2–§6). All tokens come from theme.css, generated from src/theme.ts. */
+/* ----------------------------------------------------------------------------
+   Orano "Innovation Slider" clone — design tokens (from app.css reverse-eng)
+---------------------------------------------------------------------------- */
+:root {
+  --bg: #05070f;            /* renderer clear color / page background */
+  --accent: #ffe600;        /* Orano yellow */
+  --accent-rgb: 255 230 0;
+  --white: #ffffff;
+  --text-muted: #cfcfcf;
+  --text-dim: #8e8e8e;
+  --glitch-red: #ff0000;
+  --glitch-green: #0aff15;
+  --scrim: rgba(5, 7, 15, 0.65);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-accent: var(--accent);
+  --color-white: var(--white);
+  --color-muted: var(--text-muted);
+  --color-dim: var(--text-dim);
+  --font-display: var(--font-blender), "Arial Narrow", sans-serif;
+  --font-body: var(--font-nunito), system-ui, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
 html,
 body {
+  height: 100%;
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-synthesis-weight: none;
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font-body);
+  overflow: hidden;            /* full-screen experience, no page scroll */
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -16,36 +41,74 @@ body {
   box-sizing: border-box;
 }
 
+/* High-contrast keyboard focus ring (a11y) */
 :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid #ffe600;
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+/* Blender Pro is a wide technical display face; emulate its tracking defaults */
+.font-display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
 }
 
-/* /present only: full-screen deck, no page scroll (spec §7.2). Everything else scrolls. */
-html:has(.present-root),
-html:has(.present-root) body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
-.present-root ::-webkit-scrollbar {
+/* Hide native scrollbars inside any internal scrollers */
+::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
 
 /* === chrome === */
 
+/* ---- Counter diagonal hachure box ---- */
+.chrome-hachure {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.055) 0px,
+    rgba(255, 255, 255, 0.055) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}
+
+/* ---- GlitchTitle letter reveals ---- */
+@keyframes chrome-letter-reveal {
+  0%   { opacity: 0;    transform: translateX(8px); }
+  20%  { opacity: 1;    transform: translateX(-4px); }
+  35%  { opacity: 0;    transform: translateX(4px); }
+  50%  { opacity: 1;    transform: translateX(-2px); }
+  65%  { opacity: 0.7;  transform: translateX(1px); }
+  80%  { opacity: 1;    transform: translateX(0); }
+  100% { opacity: 1;    transform: translateX(0); }
+}
+
+@keyframes chrome-rgb-red-reveal {
+  0%   { opacity: 0;    transform: translate(8px, 2px); }
+  20%  { opacity: 0.7;  transform: translate(-6px, 2px); }
+  40%  { opacity: 0.3;  transform: translate(3px, 1px); }
+  65%  { opacity: 0.55; transform: translate(-2px, 1px); }
+  100% { opacity: 0.4;  transform: translate(-2px, 1px); }
+}
+
+@keyframes chrome-rgb-green-reveal {
+  0%   { opacity: 0;    transform: translate(-8px, -2px); }
+  20%  { opacity: 0.7;  transform: translate(6px, -2px); }
+  40%  { opacity: 0.3;  transform: translate(-3px, -1px); }
+  65%  { opacity: 0.55; transform: translate(2px, -1px); }
+  100% { opacity: 0.4;  transform: translate(2px, -1px); }
+}
+
 /* ---- Footer waveform bar animation ---- */
 @keyframes chrome-bar-wave {
   0%, 100% { transform: scaleY(0.2); }
   50%       { transform: scaleY(1); }
+}
+
+/* ---- Loader pulse ---- */
+@keyframes chrome-loader-glow {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1; }
 }
 
 /* ---- HeroLanding indeterminate progress sweep (shown when a load stalls) ---- */
@@ -55,3 +118,25 @@ html:has(.present-root) body {
 }
 
 /* === end chrome === */
+
+/* ─── Hero fonts (ported from shiny4) ────────────────────────────────────── */
+/* Sourced from src/fonts/ (not public/) via relative url() so webpack resolves
+   them through the asset pipeline and applies the GitHub Pages basePath —
+   an absolute `/fonts/...` path bypasses that and 404s under /shiny5.
+   "Nunito Sans" (a distinct family from the next/font --font-nunito used
+   elsewhere) had no usages anywhere in src/, so its @font-face was removed. */
+@font-face {
+  font-family: "Fraunces";
+  src: url(../fonts/fraunces-latin.woff2) format('woff2');
+  font-display: swap;
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Spline Sans Mono";
+  src: url(../fonts/spline-sans-mono-latin.woff2) format('woff2');
+  font-display: swap;
+  font-weight: 100 900;
+  font-style: normal;
+}

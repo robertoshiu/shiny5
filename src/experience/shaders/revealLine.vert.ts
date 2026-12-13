@@ -1,4 +1,4 @@
-// Model "reveal" line VERTEX shader — SCENE_SPEC.md §7b, plus uOpacity (spec §8-4).
+// Model "reveal" line VERTEX shader — VERBATIM from SCENE_SPEC.md §7b.
 // Every OBJ LineSegments model uses this (paired with line.frag).
 const revealLineVertex = /* glsl */ `
 uniform float uTime;
@@ -10,8 +10,6 @@ uniform float uRevealDistance;
 
 uniform float uFluctuationFrequency;
 uniform float uFluctuationAmplitude;
-
-uniform float uOpacity;
 
 varying vec3 vColor;
 varying float vAlpha;
@@ -34,7 +32,7 @@ void main()
     alphaFluctuation /= 3.0;
     alphaFluctuation = alphaFluctuation * 0.9 + 0.1;
 
-    vAlpha = focusDistance * alphaFluctuation * uOpacity;
+    vAlpha = focusDistance * alphaFluctuation;
     vColor = uColor;
 
     gl_Position = projectionMatrix * viewMatrix * worldPosition;

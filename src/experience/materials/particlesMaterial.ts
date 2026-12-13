@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { color } from "@/theme";
+import { COLORS } from "../config";
 import particlesVertex from "../shaders/particles.vert";
 import particlesFragment from "../shaders/particles.frag";
 
 /**
  * Global floating-dust particle material (SCENE_SPEC §7e).
- * Gold points, wind drift, additive. `uAlpha` is 1 inside an experience
+ * Yellow points, wind drift, additive. `uAlpha` is 1 inside an experience
  * (0 on home/slider in the original).
  */
 export function createParticlesMaterial(): THREE.ShaderMaterial {
@@ -15,7 +15,7 @@ export function createParticlesMaterial(): THREE.ShaderMaterial {
     uniforms: {
       uTime: { value: 0 },
       uWind: { value: -8e-4 },
-      uColor: { value: new THREE.Color(color.gold) },
+      uColor: { value: new THREE.Color(COLORS.accent) },
       uAlpha: { value: 1 },
     },
     transparent: true,
