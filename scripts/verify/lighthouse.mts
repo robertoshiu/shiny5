@@ -1,4 +1,5 @@
-// Runs the pinned Lighthouse CLI (mobile is LH's default form factor) 3× per route against the /shiny5 build; medians.
+// Runs the pinned Lighthouse CLI (mobile is LH's default form factor) 3× per route against the /shiny5 build (npm run
+// build:pages); medians. Fails up front on any other build, and any route whose page loads a request with HTTP status ≥ 400.
 // Every run has a hard timeout (LH_TIMEOUT_MS, default 180 s): on expiry its whole process tree (LH + its Chrome) is
 // killed and the run counts as a failure, so a hung page can never stall acceptance.
 import { spawn, spawnSync } from "node:child_process";
@@ -41,7 +42,15 @@ const server = await serveOut({ basePath: "/shiny5" });
 let failed = false;
 
 try {
-  for (const route of ROUTES) {
+  // A root build (`npm run build`) references /_next/..., which this /shiny5-prefixed server 404s: Lighthouse would then
+  // audit an unstyled, JS-less page and still "pass". Refuse to run unless out/ is the `npm run build:pages` build.
+  const home = await (await fetch(`${ORIGIN}/shiny5/`)).text();
+  const wrongBuild = !home.includes("/shiny5/_next/");
+  if (wrongBuild) {
+    console.log("✗ out/ is not a /shiny5 build (its HTML does not reference /shiny5/_next/): run `npm run build:pages` first");
+    failed = true;
+  }
+  for (const route of wrongBuild ? [] : ROUTES) {
     const a11y: number[] = [];
     const lcp: number[] = [];
     const lcpNodes: string[] = [];
@@ -53,6 +62,12 @@ try {
         const value = lhr.audits?.["largest-contentful-paint"]?.numericValue;
         if (!Number.isFinite(score)) throw new Error("accessibility score missing");
         if (!Number.isFinite(value)) throw new Error("LCP missing");
+        // Any request answered with an HTTP error (e.g. a 404 asset) means the audited page is not the real one. Only
+        // status ≥ 400 counts: 206 range video and 0/-1 for aborted media are legitimate.
+        const requests = lhr.audits?.["network-requests"]?.details?.items;
+        if (!Array.isArray(requests)) throw new Error("network-requests audit missing");
+        const bad = requests.filter((r: { statusCode?: number }) => typeof r.statusCode === "number" && r.statusCode >= 400);
+        if (bad.length) throw new Error(`${bad.length} request(s) failed: ${bad.map((r: { statusCode: number; url: string }) => `${r.statusCode} ${r.url}`).join(", ")}`);
         a11y.push(Math.round(score * 100));
         lcp.push(value);
         // Lighthouse 13 folded the old largest-contentful-paint-element audit into lcp-breakdown-insight: its list
