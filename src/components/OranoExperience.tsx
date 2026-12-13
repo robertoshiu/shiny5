@@ -206,7 +206,7 @@ export default function OranoExperience() {
 
               {/* Slide face + INSPECT. Mobile: bottom, above the nav row. Desktop: top-right. */}
               <div className="pointer-events-none fixed bottom-24 left-6 right-6 z-10 md:bottom-auto md:left-auto md:right-12 md:top-28 md:w-[440px]">
-                <div className={hudClass}>
+                <div>
                   {/* Face fades out when focused so the swung-in model is unobstructed */}
                   <div
                     style={{
@@ -221,7 +221,7 @@ export default function OranoExperience() {
                   </div>
                   {detail && (
                     // Below lg the open inspect panel covers this button; the panel's × / Esc close it.
-                    <div className={focused ? "max-lg:hidden" : undefined}>
+                    <div className={`${hudClass} ${focused ? "max-lg:hidden" : ""}`}>
                       <EnterButton
                         focused={focused}
                         onToggle={handleToggleFocus}

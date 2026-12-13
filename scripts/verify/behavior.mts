@@ -301,6 +301,39 @@ try {
       await setLang("en");
       eq("inspect close label en", await panel.first().getAttribute("aria-label"), UI.closeInspect.en);
     }));
+
+  for (const [name, options] of [["1440", desktop], ["390", phone]] as const) {
+    // Emulated touch contexts do not turn mouse moves into pointer events on the page: wake the HUD with a tap there.
+    const wake = (page: Page, x: number, y: number) => (options === phone ? page.touchscreen.tap(x, y) : page.mouse.move(x, y));
+    await check(`§7.6 idle (${name}): slide card stays visible, controls hide, input brings them back`, () =>
+      withContext(browser, options, async (page) => {
+        const { SECTIONS } = await import("../../src/content/sections.ts");
+        await page.goto(`${ORIGIN}/present/`);
+        await enterDeck(page);
+        const title = page.locator("[data-present-title]").first();
+        const next = page.locator("button[aria-label='Next slide']");
+        const ret = page.locator("a[aria-label='Return to ShinyLogic']");
+        // Effective state of an element: own visibility plus the product of opacity along its ancestors.
+        const state = (loc: Locator) =>
+          loc.evaluate((el) => {
+            let opacity = 1;
+            for (let n: Element | null = el; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+            return { visibility: getComputedStyle(el).visibility, opacity };
+          });
+        await wake(page, 300, 300);
+        await page.waitForTimeout(3500); // hold still past the 3 s idle timer
+        // The 200 ms fade only starts on the next rendered frame, which software WebGL can delay by seconds.
+        await page.waitForFunction(() => getComputedStyle(document.querySelector("a[aria-label='Return to ShinyLogic']")!).visibility === "hidden", undefined, { timeout: 30000 });
+        ok("idle: title text", ((await title.textContent()) ?? "").includes(SECTIONS[0].title.zh));
+        eq("idle: title state", await state(title), { visibility: "visible", opacity: 1 });
+        eq("idle: next arrow visibility", (await state(next)).visibility, "hidden");
+        eq("idle: return link visibility", (await state(ret)).visibility, "hidden");
+        await wake(page, 195, 200);
+        await page.waitForFunction(() => getComputedStyle(document.querySelector("a[aria-label='Return to ShinyLogic']")!).visibility === "visible", undefined, { timeout: 30000 });
+        eq("active: next arrow visibility", (await state(next)).visibility, "visible");
+        eq("active: title state", await state(title), { visibility: "visible", opacity: 1 });
+      }));
+  }
 } finally {
   await browser.close();
   server.close();
